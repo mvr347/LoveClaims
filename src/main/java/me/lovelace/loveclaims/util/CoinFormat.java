@@ -69,7 +69,21 @@ public final class CoinFormat {
     }
 
     public static String formatGlyphs(long amount) {
-        return formatGlyphs(getEconomy().orElse(null), amount);
+        return resolveGlyphs(formatGlyphs(getEconomy().orElse(null), amount));
+    }
+
+    /**
+     * Turns the ItemsAdder font image placeholders (%img_gold_coin%) into the real glyph characters. A lore line is
+     * shown as it is, nobody replaces the placeholder afterwards, so the coin used to appear as raw text. Without
+     * PlaceholderAPI (or when it cannot resolve the name) the text is returned unchanged.
+     */
+    public static String resolveGlyphs(String text) {
+        if (text == null || !text.contains("%img_") || !Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) return text;
+        try {
+            return me.clip.placeholderapi.PlaceholderAPI.setPlaceholders((org.bukkit.OfflinePlayer) null, text);
+        } catch (Throwable ignored) {
+            return text;
+        }
     }
 
     /** Typed amount: a plain number (copper units) or "3i 50c" text; throws IllegalArgumentException when unreadable. */

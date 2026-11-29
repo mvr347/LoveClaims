@@ -25,7 +25,7 @@
 # ====================================================== #
 
 # Версия файла: если на сервере она ниже, файл заменяется этим (старый сохраняется как lang.yml.bak-<версия>).
-lang-revision: 20261201
+lang-revision: 20261202
 
 prefix: "<gradient:#55FF55:#00AA00>Территория</gradient> <white>»</white> "
 
@@ -773,10 +773,13 @@ anchorUpgradeGUI.act-fuse: "<yellow>Shift+ЛКМ <dark_gray>— <gray>вшить
 anchorUpgradeGUI.act-upgrade-off: "<dark_gray>ЛКМ — улучшить (заблокировано)"
 anchorUpgradeGUI.act-fuse-off: "<dark_gray>Shift+ЛКМ — вшить гем (заблокировано)"
 anchorUpgradeGUI.unavailable: "<red>Недоступно: <gray>{reason}"
-anchorUpgradeGUI.reason-modified: "якорь уже модифицирован"
-anchorUpgradeGUI.reason-no-money: "не хватает монет"
-anchorUpgradeGUI.reason-fused: "в этот якорь уже вшит гем"
-anchorUpgradeGUI.reason-broken: "ядро якоря треснуло, замените ядро"
+anchorUpgradeGUI.status-upgrade: "<red>✕ Улучшение недоступно"
+anchorUpgradeGUI.status-fuse: "<red>✕ Вшивание недоступно"
+anchorUpgradeGUI.reason-line: "<red>Причина: <gray>{reason}"
+anchorUpgradeGUI.reason-modified: "Якорь уже модифицирован"
+anchorUpgradeGUI.reason-no-money: "Не хватает монет"
+anchorUpgradeGUI.reason-fused: "В этот якорь уже вшит гем"
+anchorUpgradeGUI.reason-broken: "Ядро якоря треснуло, замените ядро"
 anchorUpgradeGUI.held-name: "<yellow>Якорь в руке"
 anchorUpgradeGUI.t1: "<gold>Мастер Якорей</gold>"
 anchorUpgradeGUI.t2: "<dark_gray>Якоря и гемы</dark_gray>"
