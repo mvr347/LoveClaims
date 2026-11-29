@@ -443,6 +443,7 @@ hybrids:
   hybrid_demos_vita:
     material: ECHO_SHARD
     custom-model-data: 1204
+    itemsadder: "voidcore:gem_demos_vita_hybrid"
     name: "<light_purple>Гибрид Демос-Вита</light_purple>"
     lore:
       - "<dark_gray>Гибридный гем (2 слота)</dark_gray>"
