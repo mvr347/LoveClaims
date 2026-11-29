@@ -25,7 +25,7 @@
 # ====================================================== #
 
 # Версия файла: если на сервере она ниже, файл заменяется этим (старый сохраняется как lang.yml.bak-<версия>).
-lang-revision: 20261202
+lang-revision: 20261204
 
 prefix: "<gradient:#55FF55:#00AA00>Территория</gradient> <white>»</white> "
 
@@ -203,7 +203,7 @@ admin-help-body:
   - "<aqua>/loveclaimsadmin reload</aqua> <gray>- Перезагрузка конфигурации и тиров</gray>"
   - "<aqua>/loveclaimsadmin give <игрок> <тир></aqua> <gray>- Выдать якорь</gray>"
   - "<aqua>/loveclaimsadmin givecore <игрок> <тир 1-3></aqua> <gray>- Выдать ядро якоря</gray>"
-  - "<aqua>/loveclaimsadmin givemergeseal <игрок></aqua> <gray>- Выдать печать слияния</gray>"
+  - "<aqua>/loveclaimsadmin givemergeseal <игрок></aqua> <gray>- Выдать гем слияния</gray>"
   - "<aqua>/loveclaimsadmin iacheck</aqua> <gray>- Проверить предметы ItemsAdder</gray>"
   - "<aqua>/loveclaimsadmin expand <игрок> <кол-во></aqua> <gray>- Увеличить клейм (встаньте внутри него)</gray>"
   - "<aqua>/loveclaimsadmin addmembers <игрок> <кол-во></aqua> <gray>- Добавить слоты участников</gray>"
@@ -222,7 +222,7 @@ rental-help:
   - "<dark_gray><st>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</st></dark_gray>"
 
 # ===== GUI - ОБЩИЕ =====
-common.back: "&cНазад"
+common.back: "&eНазад"
 common.close: "&cЗакрыть меню"
 common.cancel: "&cОтмена"
 common.cancel-lore: "&7Нажмите для отмены"
@@ -326,7 +326,7 @@ rental-edit.price-lore-hint: "<dark_gray><st>───────────�
 rental-edit.delete-name: "<red>Удалить плот"
 rental-edit.delete-lore: "<gray>Полностью удалить участок"
 rental-edit.delete-lore-warning: "<red>Необратимое действие!"
-rental-edit.back-name: "<gray>Назад к списку"
+rental-edit.back-name: "<yellow>Назад"
 rental-edit.enter-price: "<yellow>Введите новую цену в чат (или 'отмена'):"
 
 # ===== GUI - АРЕНДА - ИГРОК =====
@@ -466,7 +466,7 @@ main.members-lore:
 main.merge-name: "&6Слияние &8| &eКлеймы"
 main.merge-lore:
   - "&7Рядом есть клейм, который можно"
-  - "&7объединить с этим. Нужна Печать слияния."
+  - "&7объединить с этим. Нужен Гем слияния."
   - ""
   - "&8&m─────────────────────"
   - "&aЛКМ &8— &7выбрать соседний клейм"
@@ -680,8 +680,8 @@ merge.declined-self: "<gray>Запрос на слияние отклонён."
 merge.declined-other: "<red>Владелец отклонил слияние."
 merge.stale: "<red>Запрос устарел: клеймы или владельцы изменились."
 merge.impossible: "<red>Слияние уже невозможно."
-merge.no-seal-author: "<red>У автора запроса нет Печати слияния."
-merge.need-seal: "<red>Нужна Печать слияния."
+merge.no-seal-author: "<red>У автора запроса нет Гема слияния."
+merge.need-seal: "<red>Нужен Гем слияния."
 merge.failed: "<red>Слияние не удалось."
 merge.done-owner: "<green>Клеймы объединены. Якорь и гемы вашего клейма вернулись вам."
 merge.done: "<green>Клеймы объединены."
@@ -692,7 +692,7 @@ mergeGUI.t1: "<gold>Слияние клеймов</gold>"
 mergeGUI.t2: "<dark_gray>Объединить два клейма в один"
 mergeGUI.t3: "<dark_gray>▪ <gray>Условия:"
 mergeGUI.t4: "  <gray>Общая область не задевает чужие клеймы"
-mergeGUI.t5: "  <gray>Нужна <white>Печать слияния</white> (тратится)"
+mergeGUI.t5: "  <gray>Нужен <white>Гем слияния</white> (тратится)"
 mergeGUI.t6: "  <gray>Чужой клейм: ещё согласие владельца"
 mergeGUI.t7: "<gray>Соседи <dark_gray>|</dark_gray> <red>Недоступно"
 mergeGUI.t8: "<red>✕ Слияние недоступно"

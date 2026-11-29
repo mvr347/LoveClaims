@@ -60,7 +60,7 @@ public class MergeConfirmGUI extends AbstractGUI {
         boolean seal = MergeSeal.has(plugin, viewer);
         lore.add(Component.empty());
         lore.add(GuiText.name(plugin, "mergeConfirmGUI.t9"));
-        lore.add(noItalic(MM.deserialize((seal ? "  <green>✓ " : "  <red>✕ ") + "<gray>Печать слияния: " + (seal ? "<green>есть" : "<red>нет"))));
+        lore.add(noItalic(MM.deserialize((seal ? "  <green>✓ " : "  <red>✕ ") + "<gray>Гем слияния: " + (seal ? "<green>есть" : "<red>нет"))));
         if (!sameOwner()) {
             lore.add(GuiText.name(plugin, "mergeConfirmGUI.t10"));
         }
@@ -93,7 +93,7 @@ public class MergeConfirmGUI extends AbstractGUI {
         }
         // Every merge costs a seal, also between two claims of one owner.
         if (!MergeSeal.has(plugin, viewer)) {
-            deny("<red>Нужна Печать слияния.</red>");
+            deny("<red>Нужен Гем слияния.</red>");
             return;
         }
         viewer.closeInventory();
