@@ -137,14 +137,14 @@ public class AnchorUpgradeGUI extends AbstractGUI {
         if (claim != null && claim.getPermanentGem() != null) {
             lore.add(GuiText.name(plugin, "anchorUpgradeGUI.card-fused", "gem", GuiText.esc(String.valueOf(claim.getPermanentGem().gemId()))));
         }
+        // Click block in the server's standard order: separator, the clicks that work, then for every blocked action
+        // its status, "Причина: ...", and the click shown as blocked (like the other plugins' disabled buttons).
         lore.add(GuiText.name(plugin, "anchorUpgradeGUI.sep"));
-        lore.add(GuiText.name(plugin, upgradeBlock == null ? "anchorUpgradeGUI.act-upgrade" : "anchorUpgradeGUI.act-upgrade-off"));
+        if (upgradeBlock == null) lore.add(GuiText.name(plugin, "anchorUpgradeGUI.act-upgrade"));
         lore.add(GuiText.name(plugin, "anchorUpgradeGUI.act-modify"));
-        if (claim != null) lore.add(GuiText.name(plugin, fuseBlock == null ? "anchorUpgradeGUI.act-fuse" : "anchorUpgradeGUI.act-fuse-off"));
-        for (String blocker : new String[]{upgradeBlock, fuseBlock}) {
-            if (blocker != null) lore.add(GuiText.name(plugin, "anchorUpgradeGUI.unavailable",
-                    "reason", reasonText(blocker)));
-        }
+        if (claim != null && fuseBlock == null) lore.add(GuiText.name(plugin, "anchorUpgradeGUI.act-fuse"));
+        if (upgradeBlock != null) addBlocked(lore, "status-upgrade", upgradeBlock, "act-upgrade-off");
+        if (claim != null && fuseBlock != null) addBlocked(lore, "status-fuse", fuseBlock, "act-fuse-off");
         return createHead(HEAD_PROMOTE, title, lore);
     }
 
@@ -187,6 +187,12 @@ public class AnchorUpgradeGUI extends AbstractGUI {
     private String reasonText(String key) {
         return net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
                 .serialize(plugin.getConfigManager().getComponent("anchorUpgradeGUI." + key));
+    }
+
+    private void addBlocked(List<Component> lore, String statusKey, String reasonKey, String blockedClickKey) {
+        lore.add(GuiText.name(plugin, "anchorUpgradeGUI." + statusKey));
+        lore.add(GuiText.name(plugin, "anchorUpgradeGUI.reason-line", "reason", reasonText(reasonKey)));
+        lore.add(GuiText.name(plugin, "anchorUpgradeGUI." + blockedClickKey));
     }
 
     /** A blocked action: error sound and the reason in the chat, like the lore says. */
