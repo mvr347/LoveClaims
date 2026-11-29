@@ -315,10 +315,12 @@ itemsadder:
   # ванильную модель предмета (item_model). 2026-11-26: выключено, потому что текстура покажется только если в ресурспаке
   # есть модель ровно с таким ключом (с generate: true в ItemsAdder это не гарантировано), иначе предмет выглядит сломанным.
   model-fallback: false
-  core-tier-1: ""
-  core-tier-2: ""
-  core-tier-3: ""
-  merge-seal: ""
+  # 2026-11-29: ядра трёх тиров делят одну текстуру (anchor_core.png), тир виден в названии предмета.
+  core-tier-1: "voidcore:anchor_core"
+  core-tier-2: "voidcore:anchor_core"
+  core-tier-3: "voidcore:anchor_core"
+  # 2026-11-29: текстура печати слияния (merger-gem.png).
+  merge-seal: "voidcore:merger_gem"
 
 # ====================================================== #
 #                 ТЕЛЕПОРТ НА КЛЕЙМ (2026-11-24)           #
