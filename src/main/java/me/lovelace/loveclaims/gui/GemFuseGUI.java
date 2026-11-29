@@ -164,7 +164,7 @@ public class GemFuseGUI extends AbstractGUI {
         }
         if (slot == size - 2) {
             plugin.getConfigManager().playSound(viewer, "gui-click");
-            viewer.openInventory(new AnchorUpgradeGUI(plugin, viewer).getInventory());
+            viewer.openInventory(new AnchorUpgradeGUI(plugin, viewer, true).getInventory());
             return;
         }
         for (int i = 0; i < claims.size() && i < slots.length; i++) {
