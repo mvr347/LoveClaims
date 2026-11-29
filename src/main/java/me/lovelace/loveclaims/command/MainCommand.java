@@ -258,7 +258,7 @@ public class MainCommand implements CommandExecutor, org.bukkit.command.TabCompl
                     player.sendMessage(plugin.getConfigManager().getMessage("master.hub-only"));
                     return true;
                 }
-                player.openInventory(new me.lovelace.loveclaims.gui.AnchorUpgradeGUI(plugin, player).getInventory());
+                player.openInventory(new me.lovelace.loveclaims.gui.AnchorUpgradeGUI(plugin, player, viaHub).getInventory());
                 return true;
             }
             case "merge" -> {

@@ -65,7 +65,7 @@ public class GemModifyGUI extends AbstractGUI {
             viewer.closeInventory();
         } else if (slot == size - 2) {
             plugin.getConfigManager().playSound(viewer, "gui-click");
-            viewer.openInventory(new AnchorUpgradeGUI(plugin, viewer).getInventory());
+            viewer.openInventory(new AnchorUpgradeGUI(plugin, viewer, true).getInventory());
         }
     }
 

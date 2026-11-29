@@ -25,7 +25,7 @@
 # ====================================================== #
 
 # Версия файла: если на сервере она ниже, файл заменяется этим (старый сохраняется как lang.yml.bak-<версия>).
-lang-revision: 20261202
+lang-revision: 20261203
 
 prefix: "<gradient:#55FF55:#00AA00>Территория</gradient> <white>»</white> "
 
@@ -760,6 +760,8 @@ anchorUpgradeGUI.info-2: "  <green>ЛКМ <dark_gray>— <gray>улучшить 
 anchorUpgradeGUI.info-3: "  <gold>ПКМ <dark_gray>— <gray>модифицировать гем"
 anchorUpgradeGUI.info-4: "  <yellow>Shift+ЛКМ <dark_gray>— <gray>вшить гем навсегда"
 anchorUpgradeGUI.card-subtitle: "<dark_gray>Клейм, тир {tier}"
+anchorUpgradeGUI.card-name: "<aqua>{name} <gray>({x}, {z})"
+anchorUpgradeGUI.card-default-name: "Клейм"
 anchorUpgradeGUI.card-section: "<dark_gray>▪ <gray>Улучшение до модифицированного:"
 anchorUpgradeGUI.card-slots: "  <green>+ <gray>Слоты гемов: <white>{from} <dark_gray>→ <green>{to} <dark_gray>(<green>+1<dark_gray>)"
 anchorUpgradeGUI.card-radius: "  <green>+ <gray>Базовый радиус: <white>{from} <dark_gray>→ <green>{to} <dark_gray>(<green>+25%<dark_gray>)"
