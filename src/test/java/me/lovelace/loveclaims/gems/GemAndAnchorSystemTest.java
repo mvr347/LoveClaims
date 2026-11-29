@@ -249,7 +249,7 @@ class GemAndAnchorSystemTest {
         // Left click on an installed gem extracts it (right click inserts)
         // Extract gem from top slot 10 (first work slot) -> shrinks back to 24 width
         Bukkit.getPluginManager().callEvent(new InventoryClickEvent(
-                view, InventoryType.SlotType.CONTAINER, 10,
+                view, InventoryType.SlotType.CONTAINER, gemSlot(gui.getInventory()),
                 ClickType.LEFT, InventoryAction.PICKUP_ALL));
         assertTrue(claim.getInstalledGems().isEmpty());
         assertEquals(24, Math.round(claim.getBoundingBox().getWidthX()));
@@ -597,7 +597,7 @@ class GemAndAnchorSystemTest {
         // Attempting to remove the negative-radius debuff must be blocked due to neighbor overlap
         owner.getInventory().clear();
         Bukkit.getPluginManager().callEvent(new InventoryClickEvent(
-                mockView(owner, top), InventoryType.SlotType.CONTAINER, 10,
+                mockView(owner, top), InventoryType.SlotType.CONTAINER, gemSlot(top),
                 ClickType.LEFT, InventoryAction.PICKUP_ALL));
         assertEquals(1, claim1.getInstalledGems().size(), "Debuff removal must be blocked on neighbor overlap");
         assertEquals(40, Math.round(claim1.getBoundingBox().getWidthX()));
@@ -608,7 +608,7 @@ class GemAndAnchorSystemTest {
         // Remove neighbor -> debuff removal succeeds and preserves HybridRollOutcome!
         plugin.getClaimManager().removeClaimFromCache(neighbor.getId());
         Bukkit.getPluginManager().callEvent(new InventoryClickEvent(
-                mockView(owner, top), InventoryType.SlotType.CONTAINER, 10,
+                mockView(owner, top), InventoryType.SlotType.CONTAINER, gemSlot(top),
                 ClickType.LEFT, InventoryAction.PICKUP_ALL));
         assertTrue(claim1.getInstalledGems().isEmpty());
         assertEquals(48, Math.round(claim1.getBoundingBox().getWidthX()));
@@ -754,5 +754,23 @@ class GemAndAnchorSystemTest {
                     case "close" -> null;
                     default -> null;
                 });
+    }
+
+    /** The slot of the first installed gem in an anchor gem menu: the layout is centred, so it depends on the entry count. */
+    private int gemSlot(org.bukkit.inventory.Inventory inv) {
+        for (int i = 0; i < inv.getSize(); i++) {
+            ItemStack item = inv.getItem(i);
+            if (item != null && plugin.getGemFactory().readStats(item).isPresent()) return i;
+        }
+        throw new AssertionError("no gem in the menu");
+    }
+
+    @Test
+    void gemMenuEntriesAreBalancedAndCentredInTwoRows() {
+        assertArrayEquals(new int[]{13}, AnchorGemsGUI.balancedSlots(1));
+        assertArrayEquals(new int[]{12, 14, 22}, AnchorGemsGUI.balancedSlots(3));
+        assertArrayEquals(new int[]{11, 13, 15, 21, 23}, AnchorGemsGUI.balancedSlots(5));
+        assertEquals(14, AnchorGemsGUI.balancedSlots(14).length);
+        for (int slot : AnchorGemsGUI.balancedSlots(14)) assertTrue(slot % 9 != 0 && slot % 9 != 8, "side walls stay empty");
     }
 }

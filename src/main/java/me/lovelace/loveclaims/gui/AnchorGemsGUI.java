@@ -27,10 +27,19 @@ import static me.lovelace.loveclaims.textures.HeadTextures.*;
  */
 public class AnchorGemsGUI extends AbstractGUI {
     private static final MiniMessage MM = MiniMessage.miniMessage();
-    private static final int[] WORK_SLOTS = {
-            10, 11, 12, 13, 14, 15, 16,
-            19, 20, 21, 22, 23, 24, 25
-    };
+    private static final int MAX_ENTRIES = 14;
+    /** Slots used by the entries of the current render (fused gem, installed gems, free slots), balanced in two centred rows. */
+    private int[] positions = new int[0];
+
+    /** n entries in two rows, the top one at least as full as the bottom one, each row centred (gui_gen RULE 6). */
+    public static int[] balancedSlots(int n) {
+        int top = (n + 1) / 2, bottom = n / 2;
+        int[] a = centeredRowSlots(top), b = centeredRowSlots(bottom);
+        int[] out = new int[a.length + b.length];
+        System.arraycopy(a, 0, out, 0, a.length);
+        for (int i = 0; i < b.length; i++) out[a.length + i] = b[i] + 9;
+        return out;
+    }
 
     private final LoveClaims plugin;
     private final Player viewer;
@@ -81,6 +90,9 @@ public class AnchorGemsGUI extends AbstractGUI {
         List<GemStats> installed = claim.getInstalledGems();
         GemRegistry registry = plugin.getGemRegistry();
 
+        // Count the entries first so the layout can be balanced and centred.
+        int entries = (claim.getPermanentGem() != null ? 1 : 0) + installed.size() + freeSlots;
+        positions = balancedSlots(Math.min(entries, MAX_ENTRIES));
         int idx = 0;
         GemStats permanent = claim.getPermanentGem();
         if (permanent != null) {
@@ -91,12 +103,12 @@ public class AnchorGemsGUI extends AbstractGUI {
                     lore.addAll(GuiText.lore(plugin, "gems.fused-add"));
                     meta.lore(lore);
                 });
-                inventory.setItem(WORK_SLOTS[idx], fusedItem);
+                inventory.setItem(positions[idx], fusedItem);
                 slotToGemIndex.add(-2); // fused gem: shown, never clickable
                 idx++;
             }
         }
-        for (int gemIdx = 0; gemIdx < installed.size() && idx < WORK_SLOTS.length; gemIdx++) {
+        for (int gemIdx = 0; gemIdx < installed.size() && idx < positions.length; gemIdx++) {
             GemStats gs = installed.get(gemIdx);
             ItemStack item = registry != null ? registry.createItemFromStats(gs) : new ItemStack(Material.EMERALD);
             if (item != null) {
@@ -105,14 +117,14 @@ public class AnchorGemsGUI extends AbstractGUI {
                     lore.addAll(GuiText.lore(plugin, "gems.installed-add", "cost", String.valueOf(gs.slotCost())));
                     meta.lore(lore);
                 });
-                inventory.setItem(WORK_SLOTS[idx], item);
+                inventory.setItem(positions[idx], item);
                 slotToGemIndex.add(gemIdx);
                 idx++;
             }
         }
 
-        for (int f = 0; f < freeSlots && idx < WORK_SLOTS.length; f++) {
-            inventory.setItem(WORK_SLOTS[idx], createHead(HEAD_ADD_MEMBER, GuiText.name(plugin, "gems.free-name"),
+        for (int f = 0; f < freeSlots && idx < positions.length; f++) {
+            inventory.setItem(positions[idx], createHead(HEAD_ADD_MEMBER, GuiText.name(plugin, "gems.free-name"),
                     GuiText.lore(plugin, "gems.free-lore", "level", String.valueOf(anchorLevel))));
             slotToGemIndex.add(-1);
             idx++;
@@ -167,6 +179,8 @@ public class AnchorGemsGUI extends AbstractGUI {
         }
 
         int workIdx = indexOfWorkSlot(slot);
+        // A gem or an anchor core dragged with the mouse onto a free slot (or any slot of the work zone) goes in.
+        if (workIdx >= 0 && dropFromCursor(event)) return;
         if (workIdx < 0 || workIdx >= slotToGemIndex.size()) return;
         int gemIdx = slotToGemIndex.get(workIdx);
         if (gemIdx < 0) return;
@@ -211,6 +225,34 @@ public class AnchorGemsGUI extends AbstractGUI {
         setMenuItems();
     }
 
+    /**
+     * The cursor holds a gem or an anchor core and a work slot was clicked: the item goes back into the bag and is
+     * used exactly like a right click on it there. Returns true when the click was such a drop.
+     */
+    private boolean dropFromCursor(InventoryClickEvent event) {
+        ItemStack cursor = event.getCursor();
+        if (cursor == null || cursor.getType().isAir()) return false;
+        boolean core = me.lovelace.loveclaims.gems.AnchorCores.readTier(plugin, cursor).isPresent();
+        boolean gem = plugin.getGemFactory() != null && plugin.getGemFactory().readStats(cursor).isPresent();
+        if (!core && !gem) return false;
+        ItemStack held = cursor.clone();
+        viewer.setItemOnCursor(null);
+        if (!viewer.getInventory().addItem(held.clone()).isEmpty()) {
+            viewer.setItemOnCursor(held);
+            plugin.getConfigManager().playSound(viewer, "gui-error");
+            viewer.sendMessage(plugin.getConfigManager().getMessage("gems.inventory-full"));
+            return true;
+        }
+        ItemStack[] storage = viewer.getInventory().getStorageContents();
+        for (int i = 0; i < storage.length; i++) {
+            if (storage[i] != null && storage[i].isSimilar(held)) {
+                useFromInventory(i, storage[i], true);
+                return true;
+            }
+        }
+        return true;
+    }
+
     @Override
     protected boolean bottomRearrangeAllowed() {
         return true;
@@ -231,11 +273,16 @@ public class AnchorGemsGUI extends AbstractGUI {
     public void handleBottomClick(InventoryClickEvent event) {
         ItemStack clicked = event.getCurrentItem();
         if (clicked == null || clicked.getType().isAir()) return;
+        // Right click uses the item; a plain left click on a gem only reminds how (or drag it onto a free slot).
+        useFromInventory(event.getSlot(), clicked, event.isRightClick());
+    }
 
+    /** Uses an anchor core or a gem lying in the viewer's inventory slot (the part shared by right click and drop). */
+    private void useFromInventory(int inventorySlot, ItemStack clicked, boolean use) {
         // Anchor core: repairs a cracked anchor
         var coreTier = me.lovelace.loveclaims.gems.AnchorCores.readTier(plugin, clicked);
         if (coreTier.isPresent()) {
-            handleCoreClick(event, clicked, coreTier.getAsInt());
+            handleCoreClick(inventorySlot, clicked, coreTier.getAsInt());
             return;
         }
 
@@ -244,8 +291,7 @@ public class AnchorGemsGUI extends AbstractGUI {
         var statsOpt = factory.readStats(clicked);
         if (statsOpt.isEmpty()) return;
 
-        // Right click inserts; a plain left click on a gem in the inventory only reminds how.
-        if (!event.isRightClick()) {
+        if (!use) {
             plugin.getConfigManager().playSound(viewer, "gui-error");
             viewer.sendMessage(plugin.getConfigManager().getMessage("gems.hint-insert"));
             return;
@@ -285,13 +331,13 @@ public class AnchorGemsGUI extends AbstractGUI {
                 me.lovelace.loveclaims.gems.GemOverload.totalOverload(candidate, level)) > 0;
         if (tooStrong || risky) {
             viewer.openInventory(new GemOverloadConfirmGUI(plugin, viewer, claim, stats,
-                    event.getSlot(), clicked).getInventory());
+                    inventorySlot, clicked).getInventory());
             return;
         }
-        insertConfirmed(event.getSlot(), clicked, stats, null);
+        insertConfirmed(inventorySlot, clicked, stats, null);
     }
 
-    private void handleCoreClick(InventoryClickEvent event, ItemStack core, int coreTier) {
+    private void handleCoreClick(int inventorySlot, ItemStack core, int coreTier) {
         if (!validateClaimAccess()) return;
         plugin.getClaimManager().syncAnchorLevel(claim);
         if (!claim.isAnchorBroken()) {
@@ -308,7 +354,7 @@ public class AnchorGemsGUI extends AbstractGUI {
         if (core.getAmount() > 1) {
             core.setAmount(core.getAmount() - 1);
         } else {
-            event.getClickedInventory().setItem(event.getSlot(), null);
+            viewer.getInventory().setItem(inventorySlot, null);
         }
         claim.setAnchorBroken(false);
         plugin.getClaimManager().recalculateClaimModifiers(claim);
@@ -412,9 +458,9 @@ public class AnchorGemsGUI extends AbstractGUI {
         return true;
     }
 
-    private static int indexOfWorkSlot(int slot) {
-        for (int i = 0; i < WORK_SLOTS.length; i++) {
-            if (WORK_SLOTS[i] == slot) return i;
+    private int indexOfWorkSlot(int slot) {
+        for (int i = 0; i < positions.length; i++) {
+            if (positions[i] == slot) return i;
         }
         return -1;
     }
