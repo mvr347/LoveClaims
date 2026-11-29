@@ -47,10 +47,9 @@ public class MainClaimGUI extends AbstractGUI {
         String ownerName = Bukkit.getOfflinePlayer(claim.getOwnerUuid()).getName();
         if (ownerName == null) ownerName = "???";
 
-        // gui_gen RULE 3: slot 0 is the menu's own icon (claim info: LMB teleport, RMB borders)
+        // gui_gen RULE 3: slot 0 is the menu's own icon (claim info: RMB borders)
         inventory.setItem(0, createHead(HEAD_INFO, GuiText.name(plugin, "main.info-name"),
-                GuiText.lore(plugin, "main.info-lore", "owner", GuiText.esc(ownerName), "size", String.valueOf(currentSize),
-                        "delay", String.valueOf(plugin.getClaimTeleport().delaySeconds()))));
+                GuiText.lore(plugin, "main.info-lore", "owner", GuiText.esc(ownerName), "size", String.valueOf(currentSize))));
 
         var tier = plugin.getAnchorManager().resolveClaimTier(claim);
         int maxSlots = tier != null ? tier.gemSlots() : 3;
@@ -86,11 +85,8 @@ public class MainClaimGUI extends AbstractGUI {
     public void handleClick(InventoryClickEvent event) {
         int slot = event.getSlot();
         if (slot == 0) {
-            if (event.isLeftClick()) {
-                plugin.getConfigManager().playSound(viewer, "gui-click");
-                viewer.closeInventory();
-                plugin.getClaimTeleport().request(viewer, claim);
-            } else if (event.isRightClick()) {
+            // No teleport here: a stray click on the corner icon must never start one (use /claim home).
+            if (event.isRightClick()) {
                 long lastTime = borderCooldown.getOrDefault(viewer.getUniqueId(), 0L);
                 if (System.currentTimeMillis() - lastTime > 15000L) {
                     plugin.getConfigManager().playSound(viewer, "gui-click");
