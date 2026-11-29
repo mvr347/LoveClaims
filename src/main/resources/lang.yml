@@ -25,7 +25,7 @@
 # ====================================================== #
 
 # Версия файла: если на сервере она ниже, файл заменяется этим (старый сохраняется как lang.yml.bak-<версия>).
-lang-revision: 20261129
+lang-revision: 20261130
 
 prefix: "<gradient:#55FF55:#00AA00>Территория</gradient> <white>»</white> "
 
@@ -202,10 +202,14 @@ admin-help-header: "<dark_gray>========== <aqua>LoveClaims Admin</aqua> ========
 admin-help-body:
   - "<aqua>/loveclaimsadmin reload</aqua> <gray>- Перезагрузка конфигурации и тиров</gray>"
   - "<aqua>/loveclaimsadmin give <игрок> <тир></aqua> <gray>- Выдать якорь</gray>"
+  - "<aqua>/loveclaimsadmin givecore <игрок> <тир 1-3></aqua> <gray>- Выдать ядро якоря</gray>"
+  - "<aqua>/loveclaimsadmin givemergeseal <игрок></aqua> <gray>- Выдать печать слияния</gray>"
+  - "<aqua>/loveclaimsadmin iacheck</aqua> <gray>- Проверить предметы ItemsAdder</gray>"
   - "<aqua>/loveclaimsadmin expand <игрок> <кол-во></aqua> <gray>- Увеличить клейм (встаньте внутри него)</gray>"
   - "<aqua>/loveclaimsadmin addmembers <игрок> <кол-во></aqua> <gray>- Добавить слоты участников</gray>"
   - "<aqua>/loveclaimsadmin spawnupgrader</aqua> <gray>- Создать NPC Мастера Якорей</gray>"
   - "<aqua>/loveclaims gem <give|givehybrid|list|inspect></aqua> <gray>- Управление гемами</gray>"
+admin-help-footer: "<dark_gray>=====================================</dark_gray>"
 
 rental-help:
   - "<dark_gray><st>━━━━━━━━━━━━━━</st></dark_gray> <gold>Аренда Участков</gold> <dark_gray><st>━━━━━━━━━━━━━━</st></dark_gray>"
