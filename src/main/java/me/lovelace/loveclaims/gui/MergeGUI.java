@@ -118,7 +118,7 @@ public class MergeGUI extends AbstractGUI {
         lore.add(noItalic(MM.deserialize("  <gray>Якорь: <white>" + other.getAnchorLocation().getBlockX() + " "
                 + other.getAnchorLocation().getBlockY() + " " + other.getAnchorLocation().getBlockZ())));
         boolean seal = MergeSeal.has(plugin, viewer);
-        lore.add(noItalic(MM.deserialize((seal ? "  <green>✓ " : "  <red>✕ ") + "<gray>Печать слияния: " + (seal ? "<green>есть" : "<red>нет"))));
+        lore.add(noItalic(MM.deserialize((seal ? "  <green>✓ " : "  <red>✕ ") + "<gray>Гем слияния: " + (seal ? "<green>есть" : "<red>нет"))));
         lore.add(Component.empty());
         lore.add(noItalic(MM.deserialize("<dark_gray><st>─────────────────────</st></dark_gray>")));
         if (ok) {
@@ -143,7 +143,7 @@ public class MergeGUI extends AbstractGUI {
             case HAS_RENTALS -> "в клеймах есть арендные участки";
             case BLOCKED_BY_OTHER_CLAIM -> "общая область заденет чужой клейм";
             case MEMBER_LIMIT -> "слишком много участников после слияния";
-            case NEEDS_SEAL -> "нужна Печать слияния";
+            case NEEDS_SEAL -> "нужен Гем слияния";
         };
     }
 

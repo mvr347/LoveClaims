@@ -34,10 +34,18 @@ public class AnchorUpgradeGUI extends AbstractGUI {
     private boolean hasHeldAnchorUpgrade = false;
     private int heldAnchorSlot = -1;
 
+    private final boolean fromHub;
+
     public AnchorUpgradeGUI(LoveClaims plugin, Player viewer) {
+        this(plugin, viewer, false);
+    }
+
+    /** {@code fromHub}: opened from the craftsman hub, so Back returns there. */
+    public AnchorUpgradeGUI(LoveClaims plugin, Player viewer, boolean fromHub) {
         super(27, GuiText.name(plugin, "anchorUpgradeGUI.t1"));
         this.plugin = plugin;
         this.viewer = viewer;
+        this.fromHub = fromHub;
         setMenuItems();
     }
 
@@ -82,9 +90,11 @@ public class AnchorUpgradeGUI extends AbstractGUI {
             for (int i = 0; i < upgradeableClaims.size() && idx < contentSlots.length; i++, idx++) {
                 Claim claim = upgradeableClaims.get(i);
                 ClaimTier current = plugin.getAnchorManager().resolveClaimTier(claim);
-                String claimLabel = claim.getName() != null && !claim.getName().isBlank() ? GuiText.esc(claim.getName())
-                        : claim.getAnchorLocation().getBlockX() + ", " + claim.getAnchorLocation().getBlockZ();
-                inventory.setItem(contentSlots[idx], buildCard(noItalic(MM.deserialize("<aqua>" + claimLabel)), current, claim));
+                String claimName = claim.getName() != null && !claim.getName().isBlank() ? GuiText.esc(claim.getName())
+                        : plugin.getConfigManager().getString("anchorUpgradeGUI.card-default-name");
+                var at = claim.getAnchorLocation();
+                inventory.setItem(contentSlots[idx], buildCard(GuiText.name(plugin, "anchorUpgradeGUI.card-name",
+                        "name", claimName, "x", String.valueOf(at.getBlockX()), "z", String.valueOf(at.getBlockZ())), current, claim));
             }
             if (hasHeldAnchorUpgrade && idx < contentSlots.length) {
                 ClaimTier current = heldTierOpt.get();
@@ -93,7 +103,9 @@ public class AnchorUpgradeGUI extends AbstractGUI {
             }
         }
 
-        setFooterButtons(null, null, createHead(HEAD_BARRIER, plugin.getConfigManager().getComponent("common.close"), null));
+        // Back to the craftsman hub only when this menu was opened from it.
+        setFooterButtons(null, fromHub ? createHead(HEAD_BACK, plugin.getConfigManager().getComponent("common.back"), null) : null,
+                createHead(HEAD_BARRIER, plugin.getConfigManager().getComponent("common.close"), null));
         fillFrameGlass();
     }
 
@@ -137,14 +149,19 @@ public class AnchorUpgradeGUI extends AbstractGUI {
         if (claim != null && claim.getPermanentGem() != null) {
             lore.add(GuiText.name(plugin, "anchorUpgradeGUI.card-fused", "gem", GuiText.esc(String.valueOf(claim.getPermanentGem().gemId()))));
         }
-        // Click block in the server's standard order: separator, the clicks that work, then for every blocked action
-        // its status, "Причина: ...", and the click shown as blocked (like the other plugins' disabled buttons).
+        // The owner's layout: info and price, a blank line, the blocked actions (status + "Недоступно: причина"), the
+        // separator, then every click, the blocked ones greyed out with "(заблокировано)".
+        List<Component> blocked = new ArrayList<>();
+        if (upgradeBlock != null) addBlocked(blocked, "status-upgrade", upgradeBlock);
+        if (claim != null && fuseBlock != null) addBlocked(blocked, "status-fuse", fuseBlock);
+        if (!blocked.isEmpty()) {
+            lore.add(Component.empty());
+            lore.addAll(blocked);
+        }
         lore.add(GuiText.name(plugin, "anchorUpgradeGUI.sep"));
-        if (upgradeBlock == null) lore.add(GuiText.name(plugin, "anchorUpgradeGUI.act-upgrade"));
+        lore.add(GuiText.name(plugin, upgradeBlock == null ? "anchorUpgradeGUI.act-upgrade" : "anchorUpgradeGUI.act-upgrade-off"));
         lore.add(GuiText.name(plugin, "anchorUpgradeGUI.act-modify"));
-        if (claim != null && fuseBlock == null) lore.add(GuiText.name(plugin, "anchorUpgradeGUI.act-fuse"));
-        if (upgradeBlock != null) addBlocked(lore, "status-upgrade", upgradeBlock, "act-upgrade-off");
-        if (claim != null && fuseBlock != null) addBlocked(lore, "status-fuse", fuseBlock, "act-fuse-off");
+        if (claim != null) lore.add(GuiText.name(plugin, fuseBlock == null ? "anchorUpgradeGUI.act-fuse" : "anchorUpgradeGUI.act-fuse-off"));
         return createHead(HEAD_PROMOTE, title, lore);
     }
 
@@ -154,6 +171,11 @@ public class AnchorUpgradeGUI extends AbstractGUI {
         if (slot == inventory.getSize() - 1) {
             plugin.getConfigManager().playSound(viewer, "gui-click");
             viewer.closeInventory();
+            return;
+        }
+        if (fromHub && slot == inventory.getSize() - 2) {
+            plugin.getConfigManager().playSound(viewer, "gui-click");
+            backToHub();
             return;
         }
 
@@ -184,15 +206,25 @@ public class AnchorUpgradeGUI extends AbstractGUI {
         }
     }
 
+    /** Reopens the craftsman hub (LoveTweaks) through its command, which accepts the call only for a moment. */
+    private void backToHub() {
+        viewer.closeInventory();
+        viewer.setMetadata("craftsman_back_until", new org.bukkit.metadata.FixedMetadataValue(plugin, System.currentTimeMillis() + 3_000L));
+        try {
+            viewer.performCommand("craftsmanhub");
+        } finally {
+            viewer.removeMetadata("craftsman_back_until", plugin);
+        }
+    }
+
     private String reasonText(String key) {
         return net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
                 .serialize(plugin.getConfigManager().getComponent("anchorUpgradeGUI." + key));
     }
 
-    private void addBlocked(List<Component> lore, String statusKey, String reasonKey, String blockedClickKey) {
+    private void addBlocked(List<Component> lore, String statusKey, String reasonKey) {
         lore.add(GuiText.name(plugin, "anchorUpgradeGUI." + statusKey));
-        lore.add(GuiText.name(plugin, "anchorUpgradeGUI.reason-line", "reason", reasonText(reasonKey)));
-        lore.add(GuiText.name(plugin, "anchorUpgradeGUI." + blockedClickKey));
+        lore.add(GuiText.name(plugin, "anchorUpgradeGUI.unavailable", "reason", reasonText(reasonKey)));
     }
 
     /** A blocked action: error sound and the reason in the chat, like the lore says. */
