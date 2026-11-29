@@ -41,10 +41,50 @@ public class GemFuseGUI extends AbstractGUI {
     private Claim selected;
 
     public GemFuseGUI(LoveClaims plugin, Player viewer) {
+        this(plugin, viewer, null);
+    }
+
+    /** {@code preselected}: the claim chosen in the master's menu (Shift+LMB on it); the gem is then picked here. */
+    public GemFuseGUI(LoveClaims plugin, Player viewer, Claim preselected) {
         super(27, GuiText.name(plugin, "gemFuseGUI.t1"));
         this.plugin = plugin;
         this.viewer = viewer;
+        this.selected = preselected;
         setMenuItems();
+    }
+
+    /**
+     * A gem dropped on a claim card with the cursor: the gem goes back into the bag and the confirmation of the fusing
+     * opens. Returns true when the click was such a drop (handled, successfully or with a message), false otherwise.
+     */
+    static boolean fuseFromCursor(LoveClaims plugin, Player viewer, Claim claim, InventoryClickEvent event) {
+        ItemStack cursor = event.getCursor();
+        if (cursor == null || cursor.getType().isAir() || plugin.getGemFactory() == null) return false;
+        var stats = plugin.getGemFactory().readStats(cursor);
+        if (stats.isEmpty()) return false;
+        GemFuseGUI helper = new GemFuseGUI(plugin, viewer, claim);
+        GemFusion.Check check = helper.check(claim, stats.get());
+        if (check != GemFusion.Check.OK) {
+            plugin.getConfigManager().playSound(viewer, "gui-error");
+            viewer.sendMessage(noItalic(MM.deserialize("<red>Недоступно: " + reason(check) + "</red>")));
+            return true;
+        }
+        ItemStack gem = cursor.clone();
+        viewer.setItemOnCursor(null);
+        var leftover = viewer.getInventory().addItem(gem.clone());
+        if (!leftover.isEmpty()) {
+            viewer.setItemOnCursor(gem);
+            plugin.getConfigManager().playSound(viewer, "gui-error");
+            return true;
+        }
+        int slot = -1;
+        ItemStack[] storage = viewer.getInventory().getStorageContents();
+        for (int i = 0; i < storage.length; i++) {
+            if (storage[i] != null && storage[i].isSimilar(gem)) { slot = i; break; }
+        }
+        if (slot < 0) return true;
+        viewer.openInventory(new GemFuseConfirmGUI(plugin, viewer, claim, stats.get(), slot, storage[slot]).getInventory());
+        return true;
     }
 
     @Override
@@ -129,6 +169,7 @@ public class GemFuseGUI extends AbstractGUI {
         }
         for (int i = 0; i < claims.size() && i < slots.length; i++) {
             if (slots[i] == slot) {
+                if (fuseFromCursor(plugin, viewer, claims.get(i), event)) return;
                 selected = claims.get(i);
                 plugin.getConfigManager().playSound(viewer, "gui-click");
                 setMenuItems();

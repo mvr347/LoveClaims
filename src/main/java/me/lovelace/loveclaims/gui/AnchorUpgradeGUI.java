@@ -59,10 +59,7 @@ public class AnchorUpgradeGUI extends AbstractGUI {
 
         for (Claim c : plugin.getClaimManager().getClaimsByOwner(viewer.getUniqueId())) {
             if (c.isRentalPlot() || c.isClanTerritory()) continue;
-            ClaimTier tier = plugin.getAnchorManager().resolveClaimTier(c);
-            if (tier != null && tier.canUpgradeAtNpc()) {
-                upgradeableClaims.add(c);
-            }
+            if (plugin.getAnchorManager().resolveClaimTier(c) != null) upgradeableClaims.add(c);
         }
 
         ItemStack inHand = viewer.getInventory().getItemInMainHand();
@@ -85,58 +82,70 @@ public class AnchorUpgradeGUI extends AbstractGUI {
             for (int i = 0; i < upgradeableClaims.size() && idx < contentSlots.length; i++, idx++) {
                 Claim claim = upgradeableClaims.get(i);
                 ClaimTier current = plugin.getAnchorManager().resolveClaimTier(claim);
-                ClaimTier target = plugin.getAnchorManager().getTier(current.upgradeTargetId());
-                if (target == null) continue;
-                String claimLabel = claim.getName() != null ? claim.getName()
-                        : claim.getAnchorLocation().getBlockX() + "," + claim.getAnchorLocation().getBlockZ();
-                inventory.setItem(contentSlots[idx], buildUpgradeIcon(
-                        "<aqua>Клейм: <white>" + claimLabel, current, target));
+                String claimLabel = claim.getName() != null && !claim.getName().isBlank() ? GuiText.esc(claim.getName())
+                        : claim.getAnchorLocation().getBlockX() + ", " + claim.getAnchorLocation().getBlockZ();
+                inventory.setItem(contentSlots[idx], buildCard(noItalic(MM.deserialize("<aqua>" + claimLabel)), current, claim));
             }
             if (hasHeldAnchorUpgrade && idx < contentSlots.length) {
                 ClaimTier current = heldTierOpt.get();
-                ClaimTier target = plugin.getAnchorManager().getTier(current.upgradeTargetId());
-                if (target != null) {
-                    heldAnchorSlot = contentSlots[idx];
-                    inventory.setItem(heldAnchorSlot, buildUpgradeIcon(
-                            "<yellow>Якорь в руке", current, target));
-                }
+                heldAnchorSlot = contentSlots[idx];
+                inventory.setItem(heldAnchorSlot, buildCard(GuiText.name(plugin, "anchorUpgradeGUI.held-name"), current, null));
             }
         }
-
-        // Header control buttons (gui_gen RULE 4: two buttons -> slots 3 and 5): fuse a gem, modify a gem
-        int[] controls = headerControlSlots(2);
-        inventory.setItem(controls[0], createHead(HEAD_PROMOTE,
-                GuiText.name(plugin, "anchorUpgradeGUI.t8"),
-                List.of(
-                        GuiText.name(plugin, "anchorUpgradeGUI.t9"),
-                        Component.empty(),
-                        GuiText.name(plugin, "anchorUpgradeGUI.t10"),
-                        Component.empty(),
-                        noItalic(MM.deserialize("<dark_gray><st>─────────────────────</st></dark_gray>")),
-                        GuiText.name(plugin, "anchorUpgradeGUI.t11"))));
-        inventory.setItem(controls[1], createHead(HEAD_PROMOTE, GuiText.name(plugin, "gem-modify.header-button-name"),
-                GemModifyGUI.headerLore(plugin)));
 
         setFooterButtons(null, null, createHead(HEAD_BARRIER, plugin.getConfigManager().getComponent("common.close"), null));
         fillFrameGlass();
     }
 
-    private ItemStack buildUpgradeIcon(String title, ClaimTier current, ClaimTier target) {
+    /** Why the anchor cannot be upgraded now, or null when it can (the standard's "Недоступно: причина"). */
+    private String upgradeBlocker(ClaimTier current) {
+        if (current == null || !current.canUpgradeAtNpc() || plugin.getAnchorManager().getTier(current.upgradeTargetId()) == null)
+            return "reason-modified";
         long cost = current.upgradeCost();
-        List<Component> lore = new ArrayList<>();
-        lore.add(noItalic(MM.deserialize("<dark_gray>Модификация тира " + current.anchorLevel() + "</dark_gray>")));
-        lore.add(Component.empty());
-        lore.add(noItalic(MM.deserialize("<gray>Слоты гемов: <white>" + current.gemSlots() + " <dark_gray>→ <green>" + target.gemSlots() + " <dark_gray>(<green>+1</green>)</dark_gray>")));
-        lore.add(noItalic(MM.deserialize("<gray>Базовый радиус: <white>" + current.radiusX() + " <dark_gray>→ <green>" + target.radiusX() + " <dark_gray>(<green>+25%</green>)</dark_gray>")));
         if (cost > 0) {
-            lore.add(noItalic(MM.deserialize("<gray>Стоимость: <white>" + CoinFormat.formatGlyphs(cost))));
-        } else {
-            lore.add(GuiText.name(plugin, "anchorUpgradeGUI.t12"));
+            var eco = LoveCore.service(LoveEconomy.class);
+            if (eco.isEmpty() || !eco.get().has(viewer, cost)) return "reason-no-money";
         }
+        return null;
+    }
+
+    private String fuseBlocker(Claim claim) {
+        if (claim.getPermanentGem() != null) return "reason-fused";
+        if (claim.isAnchorBroken()) return "reason-broken";
+        return null;
+    }
+
+    /**
+     * A claim (or the anchor in hand) with its three actions in the lore: LMB upgrade, RMB modify a gem, Shift+LMB fuse
+     * a gem. An action that is not possible now is greyed out and the reason follows as "Недоступно: ...".
+     */
+    private ItemStack buildCard(Component title, ClaimTier current, Claim claim) {
+        String upgradeBlock = upgradeBlocker(current);
+        String fuseBlock = claim == null ? null : fuseBlocker(claim);
+        ClaimTier target = current == null ? null : plugin.getAnchorManager().getTier(current.upgradeTargetId());
+        List<Component> lore = new ArrayList<>();
+        lore.add(GuiText.name(plugin, "anchorUpgradeGUI.card-subtitle", "tier", String.valueOf(current == null ? 1 : current.anchorLevel())));
         lore.add(Component.empty());
-        lore.add(noItalic(MM.deserialize("<dark_gray><st>─────────────────────</st></dark_gray>")));
-        lore.add(GuiText.name(plugin, "anchorUpgradeGUI.t13"));
-        return createHead(HEAD_PROMOTE, noItalic(MM.deserialize(title)), lore);
+        if (current != null && current.canUpgradeAtNpc() && target != null) {
+            lore.add(GuiText.name(plugin, "anchorUpgradeGUI.card-section"));
+            lore.add(GuiText.name(plugin, "anchorUpgradeGUI.card-slots", "from", String.valueOf(current.gemSlots()), "to", String.valueOf(target.gemSlots())));
+            lore.add(GuiText.name(plugin, "anchorUpgradeGUI.card-radius", "from", String.valueOf(current.radiusX()), "to", String.valueOf(target.radiusX())));
+            lore.add(current.upgradeCost() > 0
+                    ? GuiText.name(plugin, "anchorUpgradeGUI.card-cost", "cost", CoinFormat.formatGlyphs(current.upgradeCost()))
+                    : GuiText.name(plugin, "anchorUpgradeGUI.card-free"));
+        }
+        if (claim != null && claim.getPermanentGem() != null) {
+            lore.add(GuiText.name(plugin, "anchorUpgradeGUI.card-fused", "gem", GuiText.esc(String.valueOf(claim.getPermanentGem().gemId()))));
+        }
+        lore.add(GuiText.name(plugin, "anchorUpgradeGUI.sep"));
+        lore.add(GuiText.name(plugin, upgradeBlock == null ? "anchorUpgradeGUI.act-upgrade" : "anchorUpgradeGUI.act-upgrade-off"));
+        lore.add(GuiText.name(plugin, "anchorUpgradeGUI.act-modify"));
+        if (claim != null) lore.add(GuiText.name(plugin, fuseBlock == null ? "anchorUpgradeGUI.act-fuse" : "anchorUpgradeGUI.act-fuse-off"));
+        for (String blocker : new String[]{upgradeBlock, fuseBlock}) {
+            if (blocker != null) lore.add(GuiText.name(plugin, "anchorUpgradeGUI.unavailable",
+                    "reason", reasonText(blocker)));
+        }
+        return createHead(HEAD_PROMOTE, title, lore);
     }
 
     @Override
@@ -148,29 +157,43 @@ public class AnchorUpgradeGUI extends AbstractGUI {
             return;
         }
 
-        int[] controls = headerControlSlots(2);
-        if (slot == controls[0]) {
-            plugin.getConfigManager().playSound(viewer, "gui-click");
-            viewer.openInventory(new GemFuseGUI(plugin, viewer).getInventory());
-            return;
+        Claim card = null;
+        for (int i = 0; i < upgradeableClaims.size() && i < contentSlots.length; i++) {
+            if (contentSlots[i] == slot) card = upgradeableClaims.get(i);
         }
-        if (slot == controls[1]) {
+        boolean held = hasHeldAnchorUpgrade && slot == heldAnchorSlot;
+        if (card == null && !held) return;
+
+        // A gem dragged onto the claim starts the fusing straight away.
+        if (card != null && GemFuseGUI.fuseFromCursor(plugin, viewer, card, event)) return;
+
+        if (event.getClick() == org.bukkit.event.inventory.ClickType.SHIFT_LEFT && card != null) {
+            String blocker = fuseBlocker(card);
+            if (blocker != null) { deny(blocker); return; }
+            plugin.getConfigManager().playSound(viewer, "gui-click");
+            viewer.openInventory(new GemFuseGUI(plugin, viewer, card).getInventory());
+        } else if (event.isRightClick()) {
             plugin.getConfigManager().playSound(viewer, "gui-click");
             viewer.openInventory(new GemModifyGUI(plugin, viewer).getInventory());
-            return;
+        } else if (event.isLeftClick()) {
+            ClaimTier tier = card != null ? plugin.getAnchorManager().resolveClaimTier(card)
+                    : plugin.getAnchorManager().getTierFromItem(viewer.getInventory().getItemInMainHand()).orElse(null);
+            String blocker = upgradeBlocker(tier);
+            if (blocker != null) { deny(blocker); return; }
+            if (card != null) upgradePlacedClaim(card); else upgradeHeldAnchor();
         }
+    }
 
-        if (hasHeldAnchorUpgrade && slot == heldAnchorSlot) {
-            upgradeHeldAnchor();
-            return;
-        }
+    private String reasonText(String key) {
+        return net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+                .serialize(plugin.getConfigManager().getComponent("anchorUpgradeGUI." + key));
+    }
 
-        for (int i = 0; i < upgradeableClaims.size() && i < contentSlots.length; i++) {
-            if (contentSlots[i] == slot) {
-                upgradePlacedClaim(upgradeableClaims.get(i));
-                return;
-            }
-        }
+    /** A blocked action: error sound and the reason in the chat, like the lore says. */
+    private void deny(String reasonKey) {
+        plugin.getConfigManager().playSound(viewer, "gui-error");
+        viewer.sendMessage(GuiText.name(plugin, "anchorUpgradeGUI.unavailable",
+                "reason", reasonText(reasonKey)));
     }
 
     private void upgradePlacedClaim(Claim claim) {

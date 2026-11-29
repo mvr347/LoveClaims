@@ -25,7 +25,7 @@
 # ====================================================== #
 
 # Версия файла: если на сервере она ниже, файл заменяется этим (старый сохраняется как lang.yml.bak-<версия>).
-lang-revision: 20261130
+lang-revision: 20261201
 
 prefix: "<gradient:#55FF55:#00AA00>Территория</gradient> <white>»</white> "
 
@@ -755,8 +755,31 @@ gemFuseGUI.t16: "<green>✓ Выбран"
 gemFuseGUI.t17: "<dark_gray>ПКМ по гему в своём инвентаре"
 gemFuseGUI.t18: "<green>ЛКМ <dark_gray>— <gray>выбрать клейм"
 gemFuseGUI.t19: "<red>Сначала выберите клейм.</red>"
+anchorUpgradeGUI.info-1: "<gray>Действия над клеймом:"
+anchorUpgradeGUI.info-2: "  <green>ЛКМ <dark_gray>— <gray>улучшить якорь"
+anchorUpgradeGUI.info-3: "  <gold>ПКМ <dark_gray>— <gray>модифицировать гем"
+anchorUpgradeGUI.info-4: "  <yellow>Shift+ЛКМ <dark_gray>— <gray>вшить гем навсегда"
+anchorUpgradeGUI.card-subtitle: "<dark_gray>Клейм, тир {tier}"
+anchorUpgradeGUI.card-section: "<dark_gray>▪ <gray>Улучшение до модифицированного:"
+anchorUpgradeGUI.card-slots: "  <green>+ <gray>Слоты гемов: <white>{from} <dark_gray>→ <green>{to} <dark_gray>(<green>+1<dark_gray>)"
+anchorUpgradeGUI.card-radius: "  <green>+ <gray>Базовый радиус: <white>{from} <dark_gray>→ <green>{to} <dark_gray>(<green>+25%<dark_gray>)"
+anchorUpgradeGUI.card-cost: "  <gray>Цена: <white>{cost}"
+anchorUpgradeGUI.card-free: "  <gray>Цена: <green>бесплатно"
+anchorUpgradeGUI.card-fused: "<dark_gray>▪ <gray>Вшитый гем: <light_purple>{gem}"
+anchorUpgradeGUI.sep: "<dark_gray><st>─────────────────────</st>"
+anchorUpgradeGUI.act-upgrade: "<green>ЛКМ <dark_gray>— <gray>улучшить"
+anchorUpgradeGUI.act-modify: "<gold>ПКМ <dark_gray>— <gray>модифицировать гем"
+anchorUpgradeGUI.act-fuse: "<yellow>Shift+ЛКМ <dark_gray>— <gray>вшить гем <dark_gray>(или перетащите гем на клейм)"
+anchorUpgradeGUI.act-upgrade-off: "<dark_gray>ЛКМ — улучшить (заблокировано)"
+anchorUpgradeGUI.act-fuse-off: "<dark_gray>Shift+ЛКМ — вшить гем (заблокировано)"
+anchorUpgradeGUI.unavailable: "<red>Недоступно: <gray>{reason}"
+anchorUpgradeGUI.reason-modified: "якорь уже модифицирован"
+anchorUpgradeGUI.reason-no-money: "не хватает монет"
+anchorUpgradeGUI.reason-fused: "в этот якорь уже вшит гем"
+anchorUpgradeGUI.reason-broken: "ядро якоря треснуло, замените ядро"
+anchorUpgradeGUI.held-name: "<yellow>Якорь в руке"
 anchorUpgradeGUI.t1: "<gold>Мастер Якорей</gold>"
-anchorUpgradeGUI.t2: "<dark_gray>Модификация якорей</dark_gray>"
+anchorUpgradeGUI.t2: "<dark_gray>Якоря и гемы</dark_gray>"
 anchorUpgradeGUI.t3: "<gray>Улучшает <white>Обычный</white> якорь в <light_purple>Модифицированный</light_purple>:"
 anchorUpgradeGUI.t4: "<green>+1 <gray>слот под гемы и <green>+25% <gray>к базовому радиусу"
 anchorUpgradeGUI.t5: "<red>Нет якорей для модификации</red>"
