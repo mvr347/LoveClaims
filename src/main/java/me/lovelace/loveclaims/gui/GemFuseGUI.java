@@ -69,6 +69,7 @@ public class GemFuseGUI extends AbstractGUI {
             viewer.sendMessage(noItalic(MM.deserialize("<red>Недоступно: " + reason(check) + "</red>")));
             return true;
         }
+        if (blockedByExtra(plugin, viewer, claim)) return true;
         ItemStack gem = cursor.clone();
         viewer.setItemOnCursor(null);
         var leftover = viewer.getInventory().addItem(gem.clone());
@@ -210,6 +211,7 @@ public class GemFuseGUI extends AbstractGUI {
             viewer.sendMessage(noItalic(MM.deserialize("<red>" + reason(check) + "</red>")));
             return;
         }
+        if (blockedByExtra(plugin, viewer, selected)) return;
         viewer.openInventory(new GemFuseConfirmGUI(plugin, viewer, selected, statsOpt.get(),
                 event.getSlot(), clicked).getInventory());
     }
@@ -245,6 +247,33 @@ public class GemFuseGUI extends AbstractGUI {
             if (m != null && amount > 0) out.put(m, amount);
         }
         return out;
+    }
+
+    /**
+     * What the player still lacks for the tier-3 extra cost of a fusion (coins, ingredients), or null when nothing is
+     * missing or the claim needs no extra. 2026-11-30: reported before the confirmation opens instead of after the click.
+     */
+    static String missingExtra(LoveClaims plugin, Player viewer, Claim claim) {
+        if (!GemFusion.needsExtraCost(claim.getAnchorLevel())) return null;
+        List<String> lacks = new ArrayList<>();
+        long coins = extraCoins(plugin);
+        if (coins > 0 && !hasCoins(viewer, coins)) lacks.add(coinText(coins));
+        for (Map.Entry<Material, Integer> e : extraIngredients(plugin).entrySet()) {
+            int have = 0;
+            for (ItemStack it : viewer.getInventory().getContents()) {
+                if (it != null && it.isSimilar(new ItemStack(e.getKey()))) have += it.getAmount();
+            }
+            if (have < e.getValue()) lacks.add((e.getValue() - have) + " × " + e.getKey().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '));
+        }
+        return lacks.isEmpty() ? null : String.join(", ", lacks);
+    }
+
+    private static boolean blockedByExtra(LoveClaims plugin, Player viewer, Claim claim) {
+        String lacks = missingExtra(plugin, viewer, claim);
+        if (lacks == null) return false;
+        plugin.getConfigManager().playSound(viewer, "gui-error");
+        viewer.sendMessage(noItalic(MM.deserialize("<red>Недоступно: не хватает " + lacks + "</red>")));
+        return true;
     }
 
     static long extraCoins(LoveClaims plugin) {

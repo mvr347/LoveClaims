@@ -94,6 +94,13 @@ public class GemModifyGUI extends AbstractGUI {
             viewer.sendMessage(plugin.getConfigManager().getMessage("gem-modify.not-improved"));
             return;
         }
+        // 2026-11-30: without the coins the confirmation does not open at all; the player is told here what is missing.
+        long coins = cost(plugin);
+        if (coins > 0 && !GemFuseGUI.hasCoins(viewer, coins)) {
+            plugin.getConfigManager().playSound(viewer, "gui-error");
+            viewer.sendMessage(plugin.getConfigManager().getMessage("gem-modify.no-coins"));
+            return;
+        }
         plugin.getConfigManager().playSound(viewer, "gui-click");
         viewer.openInventory(new GemModifyConfirmGUI(plugin, viewer, stats.get(), event.getSlot(), clicked).getInventory());
     }
