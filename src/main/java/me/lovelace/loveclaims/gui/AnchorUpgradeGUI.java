@@ -328,4 +328,20 @@ public class AnchorUpgradeGUI extends AbstractGUI {
     private static Component noItalic(Component c) {
         return c.decoration(TextDecoration.ITALIC, false);
     }
+
+    /**
+     * The player may move items in their own inventory with the mouse in this menu (2026-11-30): a gem is picked up onto the
+     * cursor there and dropped on a claim card, which starts the fusing ({@link GemFuseGUI#fuseFromCursor}). Without this
+     * every click on the player's inventory was cancelled and that drop could never happen.
+     */
+    @Override
+    protected boolean bottomRearrangeAllowed() {
+        return true;
+    }
+
+    /** No click on the player's own inventory is a menu action here: all of them are plain item moving. */
+    @Override
+    protected boolean isBottomAction(InventoryClickEvent event) {
+        return false;
+    }
 }

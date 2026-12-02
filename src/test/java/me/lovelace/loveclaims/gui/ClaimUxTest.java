@@ -228,4 +228,25 @@ class ClaimUxTest {
         org.bukkit.Bukkit.getPluginManager().callEvent(shift);
         assertTrue(shift.isCancelled());
     }
+
+    @Test
+    void theAnchorMasterLetsAGemBePickedUpWithTheMouse() {
+        PlayerMock owner = server.addPlayer();
+        Claim c = claim(owner, 0, 10);
+        c.setAnchorTierId("tier-2");
+        owner.getInventory().setItem(0, plugin.getGemRegistry().createGemItem("domain", 1));
+        var gui = new AnchorUpgradeGUI(plugin, owner);
+        var view = owner.openInventory(gui.getInventory());
+        int bottom = gui.getInventory().getSize();
+        // picking a gem up is plain item moving: the click is not cancelled, so the gem can be carried to a claim card
+        var pickup = new InventoryClickEvent(view, InventoryType.SlotType.CONTAINER, bottom,
+                ClickType.LEFT, InventoryAction.PICKUP_ALL);
+        org.bukkit.Bukkit.getPluginManager().callEvent(pickup);
+        assertFalse(pickup.isCancelled());
+        // a shift click could reach the menu's own slots and stays cancelled
+        var shift = new InventoryClickEvent(view, InventoryType.SlotType.CONTAINER, bottom,
+                ClickType.SHIFT_LEFT, InventoryAction.MOVE_TO_OTHER_INVENTORY);
+        org.bukkit.Bukkit.getPluginManager().callEvent(shift);
+        assertTrue(shift.isCancelled());
+    }
 }
