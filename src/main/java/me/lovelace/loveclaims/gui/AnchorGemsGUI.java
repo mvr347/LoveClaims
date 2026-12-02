@@ -237,8 +237,11 @@ public class AnchorGemsGUI extends AbstractGUI {
         if (!core && !gem) return false;
         ItemStack held = cursor.clone();
         viewer.setItemOnCursor(null);
-        if (!viewer.getInventory().addItem(held.clone()).isEmpty()) {
-            viewer.setItemOnCursor(held);
+        var leftover = viewer.getInventory().addItem(held.clone());
+        if (!leftover.isEmpty()) {
+            // addItem already stored what fit: only the rest goes back on the cursor (restoring the whole stack duplicated the part
+            // that fit, and a click on a work slot repeated it).
+            viewer.setItemOnCursor(leftover.values().iterator().next());
             plugin.getConfigManager().playSound(viewer, "gui-error");
             viewer.sendMessage(plugin.getConfigManager().getMessage("gems.inventory-full"));
             return true;

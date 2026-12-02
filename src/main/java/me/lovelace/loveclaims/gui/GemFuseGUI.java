@@ -74,7 +74,8 @@ public class GemFuseGUI extends AbstractGUI {
         viewer.setItemOnCursor(null);
         var leftover = viewer.getInventory().addItem(gem.clone());
         if (!leftover.isEmpty()) {
-            viewer.setItemOnCursor(gem);
+            // Only what did not fit goes back on the cursor; the rest is already in the bag (the whole stack was duplicated).
+            viewer.setItemOnCursor(leftover.values().iterator().next());
             plugin.getConfigManager().playSound(viewer, "gui-error");
             return true;
         }
@@ -260,7 +261,7 @@ public class GemFuseGUI extends AbstractGUI {
         if (coins > 0 && !hasCoins(viewer, coins)) lacks.add(coinText(coins));
         for (Map.Entry<Material, Integer> e : extraIngredients(plugin).entrySet()) {
             int have = 0;
-            for (ItemStack it : viewer.getInventory().getContents()) {
+            for (ItemStack it : viewer.getInventory().getStorageContents()) {
                 if (it != null && it.isSimilar(new ItemStack(e.getKey()))) have += it.getAmount();
             }
             if (have < e.getValue()) lacks.add((e.getValue() - have) + " × " + e.getKey().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '));

@@ -85,7 +85,9 @@ public class GemFuseConfirmGUI extends AbstractGUI {
 
     private int count(Material m) {
         int total = 0;
-        for (ItemStack it : viewer.getInventory().getContents()) {
+        // Storage slots only: removeItem() does not take from the offhand or armor, so counting them let a player pay
+        // coins and keep the ingredients.
+        for (ItemStack it : viewer.getInventory().getStorageContents()) {
             if (it != null && it.isSimilar(new ItemStack(m))) total += it.getAmount();
         }
         return total;
