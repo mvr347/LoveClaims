@@ -212,7 +212,8 @@ public class MainCommand implements CommandExecutor, org.bukkit.command.TabCompl
                     long currentClaims = plugin.getClaimManager().getClaimsByOwner(player.getUniqueId()).stream()
                             .filter(c -> !c.isRentalPlot() && !c.isClanTerritory())
                             .count();
-                    if (currentClaims >= plugin.getClaimManager().getMaxClaimsForPlayer(player.getUniqueId())) {
+                    if (currentClaims >= plugin.getClaimManager().getMaxClaimsForPlayer(player.getUniqueId())
+                            && !dev.lovelace.lovecore.api.LoveCore.bypassing(player)) {
                         player.sendMessage(plugin.getConfigManager().getMessage("claim-limit-reached"));
                         return true;
                     }

@@ -91,7 +91,8 @@ public class RentalPaymentGUI extends AbstractGUI {
                     .filter(c -> c.getRentalEndTime() > System.currentTimeMillis())
                     .count();
 
-            if (ownedCount >= 1 && !player.hasPermission("loveclaims.rental.bypasslimit")) {
+            boolean bypass = dev.lovelace.lovecore.api.LoveCore.bypassing(player);
+            if (ownedCount >= 1 && !player.hasPermission("loveclaims.rental.bypasslimit") && !bypass) {
                 player.sendMessage(plugin.getConfigManager().getMessage("rental-limit-reached"));
                 plugin.getConfigManager().playSound(player, "anchor-error");
                 player.closeInventory();
@@ -110,6 +111,15 @@ public class RentalPaymentGUI extends AbstractGUI {
                 player.sendMessage(denied.get());
                 plugin.getConfigManager().playSound(player, "anchor-error");
                 player.closeInventory();
+                return;
+            }
+
+            if (bypass) {
+                // /lea bypass lifts the rental price: no economy needed, the plot is assigned for free.
+                rentals.assign(plot, player.getUniqueId(), System.currentTimeMillis() + rentals.getPeriodMillis(plot));
+                player.closeInventory();
+                player.sendMessage(plugin.getConfigManager().getMessage("rental-buy-success", "name", plot.getName()));
+                plugin.getConfigManager().playSound(player, "tax-paid");
                 return;
             }
 
