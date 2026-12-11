@@ -208,7 +208,8 @@ public class AnchorListener implements Listener {
 
         int maxClaims = plugin.getClaimManager().getMaxClaimsForPlayer(player.getUniqueId());
 
-        if (currentClaims >= maxClaims) {
+        // /lea bypass lifts the claim-count limit (never the protection rules).
+        if (currentClaims >= maxClaims && !dev.lovelace.lovecore.api.LoveCore.bypassing(player)) {
             player.sendMessage(plugin.getConfigManager().getMessage("claim-limit-reached"));
             return;
         }

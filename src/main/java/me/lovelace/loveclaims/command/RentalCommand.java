@@ -172,7 +172,8 @@ public class RentalCommand implements CommandExecutor, TabCompleter {
                 .filter(c -> c.getOwnerUuid() != null && c.getOwnerUuid().equals(player.getUniqueId()))
                 .count();
 
-        if (ownedCount >= 1 && !player.hasPermission("loveclaims.rental.bypasslimit")) {
+        if (ownedCount >= 1 && !player.hasPermission("loveclaims.rental.bypasslimit")
+                && !dev.lovelace.lovecore.api.LoveCore.bypassing(player)) {
             player.sendMessage(plugin.getConfigManager().getMessage("rental-limit-reached"));
             return;
         }

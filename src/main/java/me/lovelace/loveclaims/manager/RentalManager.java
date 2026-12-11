@@ -354,7 +354,7 @@ public class RentalManager {
         if (!isTradePointsEnabled()) {
             return Optional.of(plugin.getConfigManager().getMessage("trade-point-disabled"));
         }
-        if (!player.hasPermission("loveclaims.rental.bypasslimit")) {
+        if (!player.hasPermission("loveclaims.rental.bypasslimit") && !dev.lovelace.lovecore.api.LoveCore.bypassing(player)) {
             long owned = plugin.getClaimManager().getAllClaims().stream()
                     .filter(Claim::isTradePoint)
                     .filter(c -> player.getUniqueId().equals(c.getOwnerUuid()))
@@ -480,9 +480,11 @@ public class RentalManager {
         if (periods < 1 || periods > getTradePointMaxRentPeriods()) return TradePointRentOutcome.of(TradePointRentOutcome.Status.BAD_PERIODS);
         Optional<Component> denied = checkRentAllowed(player, plot);
         if (denied.isPresent()) return new TradePointRentOutcome(TradePointRentOutcome.Status.DENIED, denied.get(), 0L);
-        if (!paymentsAvailable()) return TradePointRentOutcome.of(TradePointRentOutcome.Status.NO_ECONOMY);
-        long cost = getTradePointRentCost(plot, periods);
-        if (!hasFunds(player, plot, cost) || !charge(player, plot, cost)) {
+        // /lea bypass lifts the rent price: assigned for free, no economy needed.
+        boolean free = dev.lovelace.lovecore.api.LoveCore.bypassing(player);
+        if (!free && !paymentsAvailable()) return TradePointRentOutcome.of(TradePointRentOutcome.Status.NO_ECONOMY);
+        long cost = free ? 0L : getTradePointRentCost(plot, periods);
+        if (!free && (!hasFunds(player, plot, cost) || !charge(player, plot, cost))) {
             return new TradePointRentOutcome(TradePointRentOutcome.Status.NO_FUNDS, null, cost);
         }
         assign(plot, player.getUniqueId(), System.currentTimeMillis() + periods * getTradePointPeriodMillis());

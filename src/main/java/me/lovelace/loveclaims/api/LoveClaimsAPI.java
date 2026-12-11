@@ -46,6 +46,30 @@ public final class LoveClaimsAPI {
     }
 
     /**
+     * Ids of the basic gems (rarity BASIC) that other plugins may hand out as rewards.
+     * Improved, modified, hybrid and legendary gems are deliberately not offered: they are earned by crafting.
+     */
+    public List<String> getBasicGemIds() {
+        var registry = plugin.getGemRegistry();
+        if (registry == null) return List.of();
+        List<String> ids = new ArrayList<>();
+        for (var descriptor : registry.getAllDescriptors()) {
+            if (descriptor.rarity() == me.lovelace.loveclaims.gems.GemRarity.BASIC) ids.add(descriptor.id());
+        }
+        return ids;
+    }
+
+    /**
+     * Builds a basic gem item for a reward.
+     *
+     * @return the stack, or {@code null} when the id is unknown or the gem is not of BASIC rarity
+     */
+    public org.bukkit.inventory.ItemStack createBasicGem(String gemId, int amount) {
+        if (gemId == null || !getBasicGemIds().contains(gemId.toLowerCase(Locale.ROOT))) return null;
+        return plugin.getGemRegistry().createGemItem(gemId.toLowerCase(Locale.ROOT), Math.max(1, amount));
+    }
+
+    /**
      * Получить экземпляр API.
      * @return API экземпляр
      * @throws IllegalStateException если API не инициализирован

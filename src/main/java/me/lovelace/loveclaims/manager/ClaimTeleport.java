@@ -5,6 +5,7 @@ import me.lovelace.loveclaims.model.Claim;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import dev.lovelace.lovecore.api.LoveCore;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -33,6 +34,11 @@ public final class ClaimTeleport implements Listener {
 
     public ClaimTeleport(LoveClaims plugin) {
         this.plugin = plugin;
+    }
+
+    /** Whether the warm-up and cooldown are skipped: /lea bypass always, the permission only when the config opts in. */
+    static boolean skipsWait(boolean adminBypass, boolean permissionBypassEnabled, boolean hasPermission) {
+        return adminBypass || (permissionBypassEnabled && hasPermission);
     }
 
     public int delaySeconds() {
@@ -79,8 +85,10 @@ public final class ClaimTeleport implements Listener {
         }
         // An undeclared permission is true for every operator, so the bypass is opt-in in the config:
         // an owner who tests as an OP must see the real warm-up.
-        boolean bypass = plugin.getConfig().getBoolean("teleport.allow-bypass")
-                && player.hasPermission("loveclaims.teleport.bypass");
+        // LoveEssential's /lea bypass lifts the warm-up and the cooldown unconditionally; the permission path stays opt-in.
+        boolean bypass = skipsWait(LoveCore.bypassing(player),
+                plugin.getConfig().getBoolean("teleport.allow-bypass"),
+                player.hasPermission("loveclaims.teleport.bypass"));
         long left = cooldownUntil.getOrDefault(player.getUniqueId(), 0L) - System.currentTimeMillis();
         if (!bypass && left > 0) {
             plugin.getEffects().playFor(player, "gui-error");
