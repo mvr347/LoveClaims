@@ -32,9 +32,20 @@ public final class AnchorCores {
         return new NamespacedKey(plugin, "anchor_core_tier");
     }
 
+    /**
+     * The ItemsAdder id of a core tier. A live config still holds the old shared "voidcore:anchor_core" (Bukkit fills only
+     * absent keys, so the new per-tier defaults never arrive); exactly that old value, or a blank one, means the per-tier default.
+     */
+    static String coreId(LoveClaims plugin, int t) {
+        String configured = plugin.getConfig().getString("itemsadder.core-tier-" + t);
+        if (configured == null || configured.isBlank() || configured.equals("voidcore:anchor_core"))
+            return "voidcore:anchore-core-tier-" + t;
+        return configured;
+    }
+
     public static ItemStack create(LoveClaims plugin, int tier) {
         int t = Math.max(1, Math.min(3, tier));
-        ItemStack item = me.lovelace.loveclaims.util.IaItems.orElse(plugin.getConfig().getString("itemsadder.core-tier-" + t),
+        ItemStack item = me.lovelace.loveclaims.util.IaItems.orElse(coreId(plugin, t),
                 new ItemStack(switch (t) {
                     case 1 -> Material.COPPER_INGOT;
                     case 2 -> Material.AMETHYST_SHARD;
