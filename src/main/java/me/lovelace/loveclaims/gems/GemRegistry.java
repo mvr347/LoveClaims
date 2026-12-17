@@ -52,6 +52,8 @@ public final class GemRegistry {
 
     private final List<NamespacedKey> registeredRecipeKeys = new ArrayList<>();
     private final Map<NamespacedKey, AnchorUpgradeRecipe> anchorRecipes = new HashMap<>();
+    /** Core tiers each anchor upgrade recipe needs in the grid (the recipe itself matches the core's material only). */
+    private final Map<NamespacedKey, List<Integer>> anchorCoreRequirements = new HashMap<>();
     private final Map<NamespacedKey, PureGemCraftRecipe> pureGemRecipes = new HashMap<>();
     private final Map<NamespacedKey, HybridGemDescriptor> hybridRecipes = new HashMap<>();
 
@@ -322,8 +324,15 @@ public final class GemRegistry {
                     recipe.shape(shape.toArray(new String[0]));
                     if (srcMat != null) recipe.setIngredient(anchorChar, srcMat);
                     boolean valid = true;
+                    List<Integer> neededCores = new ArrayList<>();
+                    String flatShape = String.join("", shape);
                     for (String sym : ingSec.getKeys(false)) {
                         if (sym.length() != 1) continue;
+                        int coreTier = coreTier(ingSec.get(sym));
+                        if (coreTier > 0) {
+                            long uses = flatShape.chars().filter(c -> c == sym.charAt(0)).count();
+                            for (long u = 0; u < uses; u++) neededCores.add(coreTier);
+                        }
                         RecipeChoice choice = ingredientChoice(ingSec.get(sym));
                         if (choice == null) {
                             plugin.getLogger().warning("anchors.yml recipes." + targetTierId + ": unknown ingredient for '" + sym + "'");
@@ -336,6 +345,7 @@ public final class GemRegistry {
 
                     addRecipeSafely(key, recipe);
                     anchorRecipes.put(key, new AnchorUpgradeRecipe(key, targetTierId, reqLevel, anchorChar));
+                    anchorCoreRequirements.put(key, List.copyOf(neededCores));
                 }
             }
         }
@@ -361,13 +371,32 @@ public final class GemRegistry {
             try {
                 int tier = Integer.parseInt(text.substring(5).trim());
                 if (tier < 1 || tier > 3) return null;
-                return new RecipeChoice.ExactChoice(AnchorCores.create(plugin, tier));
+                // Material only: the exact core tier is verified in GemCraftListener (ExactChoice is not supported everywhere).
+                return new RecipeChoice.MaterialChoice(AnchorCores.create(plugin, tier).getType());
             } catch (NumberFormatException e) {
                 return null;
             }
         }
         Material m = Material.getMaterial(text.toUpperCase(Locale.ROOT));
         return m == null || m.isAir() ? null : new RecipeChoice.MaterialChoice(m);
+    }
+
+    /** The core tier of a {@code core:N} ingredient, or 0 when the ingredient is not a core. */
+    static int coreTier(Object raw) {
+        if (raw == null || raw instanceof List<?>) return 0;
+        String text = String.valueOf(raw).trim();
+        if (!text.toLowerCase(Locale.ROOT).startsWith("core:")) return 0;
+        try {
+            int tier = Integer.parseInt(text.substring(5).trim());
+            return tier >= 1 && tier <= 3 ? tier : 0;
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    /** Core tiers an anchor upgrade recipe needs in the grid (empty when it has no core ingredient). */
+    public List<Integer> requiredCores(NamespacedKey key) {
+        return anchorCoreRequirements.getOrDefault(key, List.of());
     }
 
     private void addRecipeSafely(NamespacedKey key, org.bukkit.inventory.Recipe recipe) {
@@ -390,6 +419,7 @@ public final class GemRegistry {
         }
         registeredRecipeKeys.clear();
         anchorRecipes.clear();
+        anchorCoreRequirements.clear();
         pureGemRecipes.clear();
         hybridRecipes.clear();
     }
