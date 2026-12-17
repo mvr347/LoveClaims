@@ -83,6 +83,29 @@ public final class AnchorCores {
                 && key.getKey().startsWith("core_craft_");
     }
 
+    /**
+     * Tiers of the real cores a core recipe needs, by recipe key name. The recipes themselves only match the core's
+     * material ({@code MaterialChoice}), because some cores (Soulshale) do not support {@code ExactChoice}; the exact
+     * tier is verified in {@code GemCraftListener#onPrepareGemCraft} against this list.
+     */
+    public static List<Integer> requiredCores(String recipeKeyName) {
+        return switch (recipeKeyName) {
+            case "core_craft_2" -> List.of(1);
+            case "core_craft_3" -> List.of(2);
+            default -> List.of();
+        };
+    }
+
+    /** True when the cores found in the crafting grid are exactly the required tiers (order does not matter). */
+    public static boolean coresMatch(List<Integer> required, List<Integer> inGrid) {
+        if (required.size() != inGrid.size()) return false;
+        List<Integer> a = new java.util.ArrayList<>(required);
+        List<Integer> b = new java.util.ArrayList<>(inGrid);
+        java.util.Collections.sort(a);
+        java.util.Collections.sort(b);
+        return a.equals(b);
+    }
+
     /** Recipes: tier 1 from cheap materials, tiers 2 and 3 upgrade the previous core (it sits in the centre). */
     public static void registerRecipes(LoveClaims plugin, BiConsumer<NamespacedKey, Recipe> sink) {
         NamespacedKey k1 = new NamespacedKey(plugin, "core_craft_1");
@@ -98,7 +121,7 @@ public final class AnchorCores {
         r2.shape("LGL", "GCG", "LGL");
         r2.setIngredient('L', new RecipeChoice.MaterialChoice(Material.LAPIS_BLOCK, Material.AMETHYST_BLOCK));
         r2.setIngredient('G', Material.GOLD_BLOCK);
-        r2.setIngredient('C', new RecipeChoice.ExactChoice(create(plugin, 1)));
+        r2.setIngredient('C', new RecipeChoice.MaterialChoice(create(plugin, 1).getType()));
         sink.accept(k2, r2);
 
         NamespacedKey k3 = new NamespacedKey(plugin, "core_craft_3");
@@ -106,7 +129,7 @@ public final class AnchorCores {
         r3.shape("DND", "NCN", "DND");
         r3.setIngredient('D', new RecipeChoice.MaterialChoice(Material.DIAMOND_BLOCK, Material.NETHERITE_SCRAP));
         r3.setIngredient('N', Material.CRYING_OBSIDIAN);
-        r3.setIngredient('C', new RecipeChoice.ExactChoice(create(plugin, 2)));
+        r3.setIngredient('C', new RecipeChoice.MaterialChoice(create(plugin, 2).getType()));
         sink.accept(k3, r3);
     }
 

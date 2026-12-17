@@ -7,6 +7,7 @@ import me.lovelace.loveclaims.model.ClaimTier;
 import org.bukkit.Keyed;
 import org.bukkit.block.Crafter;
 import org.bukkit.entity.Player;
+import org.bukkit.NamespacedKey;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -43,11 +44,14 @@ public final class GemCraftListener implements Listener {
         List<ClaimTier> inputAnchors = new ArrayList<>();
         int nonAirCount = 0;
         boolean hasCore = false;
+        List<Integer> coreTiers = new ArrayList<>();
 
         for (ItemStack matrixItem : inv.getMatrix()) {
             if (matrixItem == null || matrixItem.getType().isAir()) continue;
             nonAirCount++;
-            hasCore |= AnchorCores.isCore(plugin, matrixItem);
+            var coreTier = AnchorCores.readTier(plugin, matrixItem);
+            hasCore |= coreTier.isPresent();
+            coreTier.ifPresent(coreTiers::add);
             factory.readStats(matrixItem).ifPresent(inputGems::add);
             if (anchorManager != null) {
                 anchorManager.getTierFromItem(matrixItem).ifPresent(inputAnchors::add);
@@ -61,6 +65,20 @@ public final class GemCraftListener implements Listener {
                 || registry.getAnchorRecipe(coreKeyed.getKey()).isPresent()))) {
             inv.setResult(null);
             return;
+        }
+
+        // 0b. The core recipes match the core's material only (ExactChoice is not supported on every core), so a plain
+        // copper ingot or a core of the wrong tier would pass the grid match: demand exactly the required core tiers.
+        if (event.getRecipe() instanceof Keyed coreRecipeKey) {
+            NamespacedKey rk = coreRecipeKey.getKey();
+            List<Integer> required = AnchorCores.isCoreRecipe(plugin, rk)
+                    ? AnchorCores.requiredCores(rk.getKey())
+                    : registry.requiredCores(rk);
+            boolean coreRecipe = AnchorCores.isCoreRecipe(plugin, rk) || registry.getAnchorRecipe(rk).isPresent();
+            if (coreRecipe && !AnchorCores.coresMatch(required, coreTiers)) {
+                inv.setResult(null);
+                return;
+            }
         }
 
         // 1. Запрет крафта с участием LEGENDARY гемов
