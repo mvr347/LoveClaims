@@ -134,10 +134,10 @@ public class BlockPreviewTask {
 
             // Создаем ItemDisplay entities
             for (Location loc : borderLocations) {
-                ItemDisplay display = player.getWorld().spawn(loc, ItemDisplay.class);
-                if (display != null) {
+                ItemDisplay spawned = player.getWorld().spawn(loc, ItemDisplay.class, display -> {
                     // Never persist preview entities: a crash/restart would leave them in the chunk forever.
                     display.setPersistent(false);
+                    BorderDisplayTask.markVisual(plugin, display);
                     display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.HEAD);
                     setHeadTexture(display, HeadTextures.PREVIEW_GLASS_GREEN);
                     display.setBillboard(Display.Billboard.FIXED);
@@ -145,6 +145,7 @@ public class BlockPreviewTask {
                     Transformation transform = display.getTransformation();
                     transform.getLeftRotation().set(0, 0, 0, 1);
                     transform.getRightRotation().set(0, 0, 0, 1);
+                    transform.getScale().set(0.8f, 0.8f, 0.8f);
                     display.setTransformation(transform);
 
                     if (glowing) {
@@ -152,14 +153,11 @@ public class BlockPreviewTask {
                         display.setBrightness(new Display.Brightness(15, 15));
                     }
 
-                    Transformation finalTransform = display.getTransformation();
-                    finalTransform.getScale().set(0.8f, 0.8f, 0.8f);
-                    display.setTransformation(finalTransform);
-
                     display.setInterpolationDuration(1);
                     display.setTeleportDuration(1);
-
-                    displayedEntities.add(display);
+                });
+                if (spawned != null) {
+                    displayedEntities.add(spawned);
                 }
             }
         }
@@ -196,6 +194,7 @@ public class BlockPreviewTask {
         } else {
             // Удаляем ItemDisplay entities
             for (ItemDisplay display : displayedEntities) {
+                BorderDisplayTask.untrackVisual(display);
                 if (display != null && display.isValid() && !display.isDead()) {
                     display.remove();
                 }
