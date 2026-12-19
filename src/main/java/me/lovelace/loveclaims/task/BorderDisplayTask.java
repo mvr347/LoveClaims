@@ -276,8 +276,15 @@ public class BorderDisplayTask {
         }
         try {
             com.destroystokyo.paper.profile.PlayerProfile paperProfile = skull.getPlayerProfile();
-            if (paperProfile != null && LEGACY_BORDER_HEAD_NAME.equals(paperProfile.getName())) {
-                return true;
+            if (paperProfile != null) {
+                if (LEGACY_BORDER_HEAD_NAME.equals(paperProfile.getName())) {
+                    return true;
+                }
+                for (var prop : paperProfile.getProperties()) {
+                    if ("textures".equals(prop.getName()) && HeadTextures.PREVIEW_GLASS_GREEN.equals(prop.getValue())) {
+                        return true;
+                    }
+                }
             }
         } catch (Throwable ignored) {
         }
