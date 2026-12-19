@@ -114,10 +114,13 @@ class ClaimUxTest {
     @Test
     void mergeButtonAppearsOnlyWithANeighbourAndEveryMergeCostsASeal() {
         Claim a = claim(owner, 0, 10);
-        assertEquals(org.bukkit.Material.GRAY_STAINED_GLASS_PANE, new MainClaimGUI(plugin, owner, a).getInventory().getItem(4).getType(), "no neighbour, no button");
+        // header buttons (gui_gen RULE 4): borders alone -> slot 4; borders + merge -> slots 3 and 5
+        assertEquals(org.bukkit.Material.GRAY_STAINED_GLASS_PANE, new MainClaimGUI(plugin, owner, a).getInventory().getItem(5).getType(), "no neighbour, no merge button");
+        assertNotEquals(org.bukkit.Material.GRAY_STAINED_GLASS_PANE, new MainClaimGUI(plugin, owner, a).getInventory().getItem(4).getType(), "borders button is always there");
         Claim b = claim(owner, 12, 22);
-        assertNotNull(new MainClaimGUI(plugin, owner, a).getInventory().getItem(4));
-        assertNotEquals(org.bukkit.Material.GRAY_STAINED_GLASS_PANE, new MainClaimGUI(plugin, owner, a).getInventory().getItem(4).getType());
+        assertNotNull(new MainClaimGUI(plugin, owner, a).getInventory().getItem(5));
+        assertNotEquals(org.bukkit.Material.GRAY_STAINED_GLASS_PANE, new MainClaimGUI(plugin, owner, a).getInventory().getItem(5).getType());
+        assertNotEquals(org.bukkit.Material.GRAY_STAINED_GLASS_PANE, new MainClaimGUI(plugin, owner, a).getInventory().getItem(3).getType());
 
         // without a seal nothing merges, even for one owner
         click(new MergeConfirmGUI(plugin, owner, a, b), owner, 1);
@@ -126,6 +129,29 @@ class ClaimUxTest {
         click(new MergeConfirmGUI(plugin, owner, a, b), owner, 1);
         assertTrue(plugin.getClaimManager().getClaimById(b.getId()).isEmpty());
         assertFalse(MergeSeal.has(plugin, owner), "the seal is spent");
+    }
+
+    @Test
+    void bordersHaveTheirOwnHeaderButtonAndTheInfoIconIsInert() {
+        // MockBukkit has no display entities, so the actual rendering is verified on a server; here: layout and wiring.
+        Claim a = claim(owner, 0, 10);
+        owner.teleport(new Location(world, 5, 64, 5));
+        var plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText();
+        var inv = new MainClaimGUI(plugin, owner, a).getInventory();
+        // gui_gen RULE 4: a single header button sits in slot 4, neighbours stay glass
+        assertEquals(org.bukkit.Material.PLAYER_HEAD, inv.getItem(4).getType());
+        String name = plain.serialize(inv.getItem(4).getItemMeta().displayName());
+        assertTrue(name.contains("Границы") && name.contains("Показать"), name);
+        var lore = inv.getItem(4).getItemMeta().lore().stream().map(plain::serialize).toList();
+        assertTrue(lore.stream().anyMatch(l -> l.contains("ЛКМ")), "click hint uses the standard format");
+        assertTrue(lore.stream().noneMatch(l -> l.contains("Error:") || l.contains("{")), "no raw placeholders: " + lore);
+        assertEquals(org.bukkit.Material.GRAY_STAINED_GLASS_PANE, inv.getItem(3).getType());
+        assertEquals(org.bukkit.Material.GRAY_STAINED_GLASS_PANE, inv.getItem(5).getType());
+        // slot 0 is only the menu icon and no longer advertises (or performs) a hidden right-click action
+        var infoLore = inv.getItem(0).getItemMeta().lore().stream().map(plain::serialize).toList();
+        assertTrue(infoLore.stream().noneMatch(l -> l.contains("ПКМ")), "no hidden click action on the icon");
+        click(new MainClaimGUI(plugin, owner, a), owner, 0);
+        assertFalse(me.lovelace.loveclaims.task.BorderDisplayTask.isShown(owner));
     }
 
     @Test

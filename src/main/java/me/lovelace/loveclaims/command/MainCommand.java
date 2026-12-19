@@ -283,7 +283,8 @@ public class MainCommand implements CommandExecutor, org.bukkit.command.TabCompl
                     return true;
                 }
                 me.lovelace.loveclaims.task.BorderDisplayTask.hideBorder(player);
-                me.lovelace.loveclaims.task.BorderDisplayTask.showBorder(plugin, player, currentClaimOpt.get().getBoundingBox(), 200L);
+                me.lovelace.loveclaims.task.BorderDisplayTask.showBorder(plugin, player, currentClaimOpt.get().getBoundingBox(),
+                        me.lovelace.loveclaims.task.BorderDisplayTask.defaultDurationTicks(plugin), currentClaimOpt.get().getId());
                 return true;
             }
             case "move" -> {

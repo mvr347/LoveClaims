@@ -14,15 +14,16 @@ import java.util.concurrent.ConcurrentHashMap;
 import static me.lovelace.loveclaims.textures.HeadTextures.*;
 
 /**
- * Root menu of a claim (27 slots): members, core (gems), settings. The merge button sits in the Header and appears
- * only for the owner of a claim that has a neighbour to merge with. Root menu: no Back button.
+ * Root menu of a claim (27 slots): members, core (gems), settings. Header holds the menu-control buttons (gui_gen
+ * RULE 4): "show borders" (always) and merge (only for the owner of a claim that has a neighbour to merge with).
+ * Root menu: no Back button.
  */
 public class MainClaimGUI extends AbstractGUI {
     private static final int SLOT_MEMBERS = 11;
     private static final int SLOT_CORE = 13;
     private static final int SLOT_SETTINGS = 15;
 
-    // cooldown для показа границ (оптимизация от лагов)
+    // Пауза между показами границ из меню (защита от спама кликами)
     private static final Map<UUID, Long> borderCooldown = new ConcurrentHashMap<>();
 
     private final LoveClaims plugin;
@@ -47,7 +48,7 @@ public class MainClaimGUI extends AbstractGUI {
         String ownerName = Bukkit.getOfflinePlayer(claim.getOwnerUuid()).getName();
         if (ownerName == null) ownerName = "???";
 
-        // gui_gen RULE 3: slot 0 is the menu's own icon (claim info: RMB borders)
+        // gui_gen RULE 3: slot 0 is the menu's own icon (claim info). It carries no action.
         inventory.setItem(0, createHead(HEAD_INFO, GuiText.name(plugin, "main.info-name"),
                 GuiText.lore(plugin, "main.info-lore", "owner", GuiText.esc(ownerName), "size", String.valueOf(currentSize))));
 
@@ -70,9 +71,11 @@ public class MainClaimGUI extends AbstractGUI {
         inventory.setItem(SLOT_SETTINGS, createHead(HEAD_SETTINGS, GuiText.name(plugin, "main.settings-name"),
                 GuiText.lore(plugin, "main.settings-lore")));
 
-        // Header control button (gui_gen RULE 4: one button -> slot 4)
+        // Header control buttons (gui_gen RULE 4): borders first, merge second; slots depend on the count
+        int[] controls = headerControlSlots(showMerge ? 2 : 1);
+        inventory.setItem(controls[0], borderButton());
         if (showMerge) {
-            inventory.setItem(headerControlSlots(1)[0], createHead(HEAD_PROMOTE, GuiText.name(plugin, "main.merge-name"),
+            inventory.setItem(controls[1], createHead(HEAD_PROMOTE, GuiText.name(plugin, "main.merge-name"),
                     GuiText.lore(plugin, "main.merge-lore")));
         }
 
@@ -81,25 +84,66 @@ public class MainClaimGUI extends AbstractGUI {
         fillFrameGlass();
     }
 
+    /** Секунд до следующего показа границ из меню; 0 — можно показывать. */
+    private int borderWaitSeconds() {
+        long cooldownMs = Math.max(0, plugin.getConfigManager().getConfig().getInt("border.cooldown-seconds", 3)) * 1000L;
+        long left = cooldownMs - (System.currentTimeMillis() - borderCooldown.getOrDefault(viewer.getUniqueId(), 0L));
+        return left <= 0 ? 0 : (int) ((left + 999) / 1000);
+    }
+
+    /** Кнопка «Границы»: показать / скрыть / недоступно (перезарядка) — по gui_gen RULE 10. */
+    private org.bukkit.inventory.ItemStack borderButton() {
+        String seconds = String.valueOf(plugin.getConfigManager().getConfig().getInt("border.show-duration-seconds", 10));
+        if (me.lovelace.loveclaims.task.BorderDisplayTask.isShown(viewer)) {
+            return createHead(HEAD_BORDER, GuiText.name(plugin, "main.border-hide-name"),
+                    GuiText.lore(plugin, "main.border-hide-lore"));
+        }
+        int wait = borderWaitSeconds();
+        if (wait > 0) {
+            return createHead(HEAD_BORDER, GuiText.name(plugin, "main.border-wait-name"),
+                    GuiText.lore(plugin, "main.border-wait-lore", "seconds", String.valueOf(wait)));
+        }
+        return createHead(HEAD_BORDER, GuiText.name(plugin, "main.border-name"),
+                GuiText.lore(plugin, "main.border-lore", "seconds", seconds));
+    }
+
+    /** Любой клик по кнопке «Границы»: скрыть, если уже показаны; иначе показать (с паузой между показами). */
+    private void handleBorderClick() {
+        var cfg = plugin.getConfigManager();
+        if (me.lovelace.loveclaims.task.BorderDisplayTask.isShown(viewer)) {
+            cfg.playSound(viewer, "gui-click");
+            me.lovelace.loveclaims.task.BorderDisplayTask.hideBorder(viewer);
+            viewer.closeInventory();
+            viewer.sendMessage(cfg.getMessage("border-hidden"));
+            return;
+        }
+        int wait = borderWaitSeconds();
+        if (wait > 0) {
+            cfg.playSound(viewer, "gui-error");
+            viewer.sendMessage(cfg.getMessage("border-cooldown", "seconds", String.valueOf(wait)));
+            return;
+        }
+        cfg.playSound(viewer, "gui-click");
+        viewer.closeInventory();
+        long ticks = me.lovelace.loveclaims.task.BorderDisplayTask.defaultDurationTicks(plugin);
+        me.lovelace.loveclaims.task.BorderDisplayTask.showBorder(plugin, viewer, claim.getBoundingBox(), ticks, claim.getId());
+        borderCooldown.put(viewer.getUniqueId(), System.currentTimeMillis());
+        viewer.sendMessage(cfg.getMessage("border-shown", "seconds", String.valueOf(ticks / 20)));
+    }
+
     @Override
     public void handleClick(InventoryClickEvent event) {
         int slot = event.getSlot();
         if (slot == 0) {
-            // No teleport here: a stray click on the corner icon must never start one (use /claim home).
-            if (event.isRightClick()) {
-                long lastTime = borderCooldown.getOrDefault(viewer.getUniqueId(), 0L);
-                if (System.currentTimeMillis() - lastTime > 15000L) {
-                    plugin.getConfigManager().playSound(viewer, "gui-click");
-                    viewer.closeInventory();
-                    me.lovelace.loveclaims.task.BorderDisplayTask.showBorder(plugin, viewer, claim.getBoundingBox(), 200L, claim.getId());
-                    borderCooldown.put(viewer.getUniqueId(), System.currentTimeMillis());
-                } else {
-                    plugin.getConfigManager().playSound(viewer, "gui-error");
-                }
-            }
+            // Slot 0 is only the menu icon: no action (and never a teleport — use /claim home).
             return;
         }
-        if (showMerge && slot == headerControlSlots(1)[0]) {
+        int[] controls = headerControlSlots(showMerge ? 2 : 1);
+        if (slot == controls[0]) {
+            handleBorderClick();
+            return;
+        }
+        if (showMerge && slot == controls[1]) {
             plugin.getConfigManager().playSound(viewer, "gui-click");
             viewer.openInventory(new MergeGUI(plugin, viewer, claim).getInventory());
             return;
