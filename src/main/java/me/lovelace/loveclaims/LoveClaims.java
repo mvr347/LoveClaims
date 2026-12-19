@@ -145,6 +145,10 @@ public class LoveClaims extends JavaPlugin {
             pm.registerEvents(new GemEffectListener(this), this);
             getLogger().info("Listeners registered!");
 
+            for (org.bukkit.World world : getServer().getWorlds()) {
+                me.lovelace.loveclaims.task.BorderDisplayTask.sweepWorld(this, world);
+            }
+
             // 7. Проверка и регистрация PAPI
             if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
                 new PAPIExpansion(this).register();

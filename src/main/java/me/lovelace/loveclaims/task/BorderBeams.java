@@ -82,6 +82,7 @@ final class BorderBeams {
         BlockDisplay display = world.spawn(new Location(world, cx, cy, cz), BlockDisplay.class, entity -> {
             // Не сохранять в чанке: после падения сервера луч остался бы в мире навсегда.
             entity.setPersistent(false);
+            BorderDisplayTask.markVisual(plugin, entity);
             entity.setVisibleByDefault(false);
             entity.setBlock(data);
             entity.setBillboard(Display.Billboard.FIXED);
@@ -104,6 +105,7 @@ final class BorderBeams {
     static void remove(List<? extends Entity> entities) {
         if (entities == null) return;
         for (Entity entity : entities) {
+            BorderDisplayTask.untrackVisual(entity);
             if (entity != null && entity.isValid() && !entity.isDead()) entity.remove();
         }
         entities.clear();

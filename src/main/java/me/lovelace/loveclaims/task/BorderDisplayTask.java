@@ -3,11 +3,21 @@ package me.lovelace.loveclaims.task;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import me.lovelace.loveclaims.LoveClaims;
 import me.lovelace.loveclaims.model.Claim;
+import me.lovelace.loveclaims.textures.HeadTextures;
+import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.BoundingBox;
 
 import java.util.*;
@@ -19,7 +29,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * Запасной вариант при {@code border.use-entity-blocks: false} — sendMultiBlockChange (поддельные блоки).
  */
 public class BorderDisplayTask {
+    private static final String BORDER_VISUAL_KEY = "border_visual";
+    private static final String LEGACY_BORDER_HEAD_NAME = "Border";
     private static final Map<UUID, BorderSession> activeBorders = new ConcurrentHashMap<>();
+    private static final Set<UUID> activeVisualIds = ConcurrentHashMap.newKeySet();
 
     record BorderSession(Map<Location, BlockData> originalBlocks,
                          List<? extends Entity> entities,
@@ -158,6 +171,101 @@ public class BorderDisplayTask {
                 originalBlocks.put(blockLoc, blockLoc.getBlock().getBlockData());
                 fakeBlocks.put(blockLoc, fakeBorderData);
             }
+        }
+    }
+
+    public static NamespacedKey visualKey(LoveClaims plugin) {
+        return new NamespacedKey(plugin, BORDER_VISUAL_KEY);
+    }
+
+    public static void markVisual(LoveClaims plugin, Entity entity) {
+        if (entity == null) return;
+        activeVisualIds.add(entity.getUniqueId());
+        entity.getPersistentDataContainer().set(visualKey(plugin), PersistentDataType.BYTE, (byte) 1);
+    }
+
+    public static void untrackVisual(Entity entity) {
+        if (entity != null) {
+            activeVisualIds.remove(entity.getUniqueId());
+        }
+    }
+
+    /** Sweeps all loaded chunks of a world on its owning region/world thread. */
+    public static void sweepWorld(LoveClaims plugin, World world) {
+        if (plugin == null || world == null) return;
+        Bukkit.getRegionScheduler().execute(plugin, world.getSpawnLocation(), () -> {
+            int removed = 0;
+            for (Chunk chunk : world.getLoadedChunks()) {
+                removed += sweepOrphanVisuals(plugin, chunk);
+            }
+            if (removed > 0) {
+                plugin.getLogger().info("Cleaned up " + removed + " orphan border display(s) in world " + world.getName() + ".");
+            }
+        });
+    }
+
+    /**
+     * Removes stray border/preview display entities (ItemDisplay heads of old versions and BlockDisplay beams) left in a chunk after a crash, restart, or failed cleanup.
+     * Caller must be on the owning thread of the chunk.
+     */
+    public static int sweepOrphanVisuals(LoveClaims plugin, Chunk chunk) {
+        if (plugin == null || chunk == null) return 0;
+        NamespacedKey key = visualKey(plugin);
+        int removed = 0;
+        for (Entity entity : chunk.getEntities()) {
+            if (!(entity instanceof Display display) || !display.isValid() || display.isDead()) {
+                continue;
+            }
+            if (activeVisualIds.contains(display.getUniqueId())) {
+                continue;
+            }
+            if (isOrphanBorderVisual(key, display)) {
+                display.remove();
+                removed++;
+            }
+        }
+        return removed;
+    }
+
+    private static boolean isOrphanBorderVisual(NamespacedKey key, Display display) {
+        if (display.getPersistentDataContainer().has(key, PersistentDataType.BYTE)) {
+            return true;
+        }
+        // Старые версии рисовали границы головами в ItemDisplay без метки: узнаём их по голове.
+        if (!(display instanceof ItemDisplay item)
+                || item.getItemDisplayTransform() != ItemDisplay.ItemDisplayTransform.HEAD
+                || item.getBillboard() != Display.Billboard.FIXED) {
+            return false;
+        }
+        return isLegacyBorderHead(item.getItemStack());
+    }
+
+    private static boolean isLegacyBorderHead(ItemStack item) {
+        if (item == null || item.getType() != Material.PLAYER_HEAD) {
+            return false;
+        }
+        if (!(item.getItemMeta() instanceof SkullMeta skull)) {
+            return false;
+        }
+        try {
+            com.destroystokyo.paper.profile.PlayerProfile paperProfile = skull.getPlayerProfile();
+            if (paperProfile != null) {
+                if (LEGACY_BORDER_HEAD_NAME.equals(paperProfile.getName())) {
+                    return true;
+                }
+                for (var prop : paperProfile.getProperties()) {
+                    if ("textures".equals(prop.getName()) && HeadTextures.PREVIEW_GLASS_GREEN.equals(prop.getValue())) {
+                        return true;
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            var bukkitProfile = skull.getOwnerProfile();
+            return bukkitProfile != null && LEGACY_BORDER_HEAD_NAME.equals(bukkitProfile.getName());
+        } catch (Throwable ignored) {
+            return false;
         }
     }
 }
