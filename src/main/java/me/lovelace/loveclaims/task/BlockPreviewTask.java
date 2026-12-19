@@ -3,18 +3,13 @@ package me.lovelace.loveclaims.task;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import me.lovelace.loveclaims.LoveClaims;
 import me.lovelace.loveclaims.model.ClaimTier;
-import me.lovelace.loveclaims.textures.HeadTextures;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.Display;
-import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.util.BoundingBox;
-import org.bukkit.util.Transformation;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -25,7 +20,7 @@ import java.util.Optional;
 /**
  * Задача для предпросмотра зоны клейма перед созданием.
  * Использует Paper API sendMultiBlockChange для максимальной производительности.
- * Или ItemDisplay entities если use-glass-blocks: false.
+ * Или 12 лучей BlockDisplay если use-glass-blocks: false.
  */
 public class BlockPreviewTask {
     private final LoveClaims plugin;
@@ -36,7 +31,7 @@ public class BlockPreviewTask {
 
     private final Map<Location, BlockData> originalBlocks = new HashMap<>();
     private final Map<Location, BlockData> fakeBlocks = new HashMap<>();
-    private final List<ItemDisplay> displayedEntities = new ArrayList<>();
+    private final List<BlockDisplay> displayedEntities = new ArrayList<>();
     private ScheduledTask task;
 
     public BlockPreviewTask(LoveClaims plugin, Player player, BoundingBox box, ClaimTier tier, Runnable onCancel) {
@@ -61,8 +56,6 @@ public class BlockPreviewTask {
 
         boolean useGlassBlocks = plugin.getConfigManager().getConfig()
                 .getBoolean("border.use-glass-blocks", false);
-        boolean glowing = plugin.getConfigManager().getConfig()
-                .getBoolean("border.glowing", true);
 
         if (useGlassBlocks) {
             // Используем обычные блоки стекла
@@ -101,65 +94,8 @@ public class BlockPreviewTask {
                 addBlock(maxX, maxY, z, glassData);
             }
         } else {
-            // Используем ItemDisplay entities (как при /ac show)
-            List<Location> borderLocations = new ArrayList<>();
-
-            // Нижняя грань
-            for (int x = minX; x <= maxX; x++) {
-                borderLocations.add(new Location(player.getWorld(), x + 0.5, minY, minZ + 0.5));
-                borderLocations.add(new Location(player.getWorld(), x + 0.5, minY, maxZ + 0.5));
-            }
-            for (int z = minZ; z <= maxZ; z++) {
-                borderLocations.add(new Location(player.getWorld(), minX + 0.5, minY, z + 0.5));
-                borderLocations.add(new Location(player.getWorld(), maxX + 0.5, minY, z + 0.5));
-            }
-
-            // Верхняя грань
-            for (int x = minX; x <= maxX; x++) {
-                borderLocations.add(new Location(player.getWorld(), x + 0.5, maxY, minZ + 0.5));
-                borderLocations.add(new Location(player.getWorld(), x + 0.5, maxY, maxZ + 0.5));
-            }
-            for (int z = minZ; z <= maxZ; z++) {
-                borderLocations.add(new Location(player.getWorld(), minX + 0.5, maxY, z + 0.5));
-                borderLocations.add(new Location(player.getWorld(), maxX + 0.5, maxY, z + 0.5));
-            }
-
-            // Вертикальные углы
-            for (int y = minY; y <= maxY; y++) {
-                borderLocations.add(new Location(player.getWorld(), minX + 0.5, y, minZ + 0.5));
-                borderLocations.add(new Location(player.getWorld(), maxX + 0.5, y, minZ + 0.5));
-                borderLocations.add(new Location(player.getWorld(), minX + 0.5, y, maxZ + 0.5));
-                borderLocations.add(new Location(player.getWorld(), maxX + 0.5, y, maxZ + 0.5));
-            }
-
-            // Создаем ItemDisplay entities
-            for (Location loc : borderLocations) {
-                ItemDisplay spawned = player.getWorld().spawn(loc, ItemDisplay.class, display -> {
-                    // Never persist preview entities: a crash/restart would leave them in the chunk forever.
-                    display.setPersistent(false);
-                    BorderDisplayTask.markVisual(plugin, display);
-                    display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.HEAD);
-                    setHeadTexture(display, HeadTextures.PREVIEW_GLASS_GREEN);
-                    display.setBillboard(Display.Billboard.FIXED);
-
-                    Transformation transform = display.getTransformation();
-                    transform.getLeftRotation().set(0, 0, 0, 1);
-                    transform.getRightRotation().set(0, 0, 0, 1);
-                    transform.getScale().set(0.8f, 0.8f, 0.8f);
-                    display.setTransformation(transform);
-
-                    if (glowing) {
-                        display.setGlowing(true);
-                        display.setBrightness(new Display.Brightness(15, 15));
-                    }
-
-                    display.setInterpolationDuration(1);
-                    display.setTeleportDuration(1);
-                });
-                if (spawned != null) {
-                    displayedEntities.add(spawned);
-                }
-            }
+            // 12 лучей-рёбер (BlockDisplay), видимых только игроку: цена не зависит от размера клейма.
+            displayedEntities.addAll(BorderBeams.spawn(plugin, player, box, false));
         }
     }
 
@@ -179,7 +115,7 @@ public class BlockPreviewTask {
             // Отправляем фейковые блоки одним пакетом (самый быстрый способ в Paper)
             player.sendMultiBlockChange(fakeBlocks);
         }
-        // Для ItemDisplay entities не нужно ничего делать - они уже созданы в prepareBlocks()
+        // Лучи BlockDisplay уже созданы в prepareBlocks()
     }
 
     public void revert() {
@@ -192,14 +128,8 @@ public class BlockPreviewTask {
                 player.sendMultiBlockChange(originalBlocks);
             }
         } else {
-            // Удаляем ItemDisplay entities
-            for (ItemDisplay display : displayedEntities) {
-                BorderDisplayTask.untrackVisual(display);
-                if (display != null && display.isValid() && !display.isDead()) {
-                    display.remove();
-                }
-            }
-            displayedEntities.clear();
+            // Удаляем лучи
+            BorderBeams.remove(displayedEntities);
         }
 
         if (task != null) task.cancel();
@@ -226,32 +156,5 @@ public class BlockPreviewTask {
 
     public BoundingBox getBox() {
         return this.box;
-    }
-
-    /**
-     * Установить текстуру головы для ItemDisplay.
-     * @param display ItemDisplay
-     * @param textureBase64 Base64 текстуры
-     */
-    private void setHeadTexture(ItemDisplay display, String textureBase64) {
-        try {
-            ItemStack head = new ItemStack(Material.PLAYER_HEAD);
-            SkullMeta meta = (SkullMeta) head.getItemMeta();
-
-            if (meta != null) {
-                java.util.UUID uuid = java.util.UUID.randomUUID();
-                com.destroystokyo.paper.profile.PlayerProfile profile = Bukkit.createProfile(uuid, "Border");
-                com.destroystokyo.paper.profile.ProfileProperty textureProperty =
-                        new com.destroystokyo.paper.profile.ProfileProperty("textures", textureBase64);
-                profile.setProperty(textureProperty);
-                meta.setOwnerProfile(profile);
-
-                head.setItemMeta(meta);
-
-                display.setItemStack(head);
-            }
-        } catch (NoClassDefFoundError | Exception e) {
-            display.setItemStack(new ItemStack(Material.LIME_STAINED_GLASS));
-        }
     }
 }
