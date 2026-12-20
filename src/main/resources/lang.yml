@@ -32,7 +32,6 @@ prefix: "<gradient:#55FF55:#00AA00>Территория</gradient> <white>»</wh
 # ===== ОБЫЧНЫЕ СООБЩЕНИЯ =====
 no-permission: "<red>У вас нет прав!"
 player-only: "<red>Эта команда только для игроков!"
-admin-moved: "<yellow>Эта команда переехала: используйте <gold>/loveclaimsadmin</gold>."
 claim-create-confirm: "<green>Сетка построена! Пропишите <yellow>/ac confirm <green>для подтверждения."
 claim-created: "<green>Клейм успешно создан!"
 claim-overlap: "<red>Эта территория пересекается с чужим клеймом!"

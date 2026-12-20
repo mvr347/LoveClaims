@@ -313,16 +313,6 @@ public class MainCommand implements CommandExecutor, org.bukkit.command.TabCompl
                 plugin.getConfigManager().playSound(player, "anchor-break");
                 return true;
             }
-            case "admin" -> {
-                if (!player.hasPermission("loveclaims.admin")) {
-                    return true;
-                }
-                // Админ-подкоманды переехали под единую /loveclaimsadmin — здесь остаётся только
-                // понятная подсказка, чтобы команда не «молчала» для тех, кто по привычке
-                // набирает /ac admin ...
-                player.sendMessage(plugin.getConfigManager().getMessage("admin-moved"));
-                return true;
-            }
             default -> {
                 if (args.length == 1) {
                     String targetName = args[0];
