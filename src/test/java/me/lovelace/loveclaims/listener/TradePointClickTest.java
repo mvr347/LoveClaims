@@ -20,4 +20,10 @@ class TradePointClickTest {
         assertFalse(AnchorListener.usesAnchor(false, true), "the floor under a trader is not an anchor");
         assertFalse(AnchorListener.usesAnchor(true, false), "clan territory is LoveClans' business");
     }
+
+    @Test
+    void walkingIntoOrOutOfATradePointShowsNoName() {
+        assertFalse(PlayerMoveListener.announcesCrossing(true));
+        assertTrue(PlayerMoveListener.announcesCrossing(false), "ordinary claims still announce themselves");
+    }
 }
