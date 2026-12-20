@@ -89,7 +89,15 @@ public class PlayerMoveListener implements Listener {
         return event.isHandled();
     }
 
+    /** Whether crossing the border of a claim is announced to the player: not for a trade point. */
+    static boolean announcesCrossing(boolean tradePoint) {
+        return !tradePoint;
+    }
+
     private void sendClaimMessage(Player player, Claim claim, boolean enter) {
+        // 2026-12-20 (owner): a trade point is a market stall in the middle of a street, not a place with a name to announce:
+        // neither its name nor the owner line is shown when walking in or out.
+        if (!announcesCrossing(claim.isTradePoint())) return;
         if (claim.isClanTerritory()) {
             // Fallback when nobody handled ClaimBorderCrossEvent (e.g. LoveClans jar out of date):
             // action bar on enter only, never a leave text for clan territory.
