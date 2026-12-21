@@ -260,6 +260,15 @@ public class LoveClaims extends JavaPlugin {
     public me.lovelace.loveclaims.manager.ClaimMerger getClaimMerger() { return claimMerger; }
     public me.lovelace.loveclaims.manager.ClaimTeleport getClaimTeleport() { return claimTeleport; }
     public ClaimManager getClaimManager() { return claimManager; }
+
+    /** Read by LoveCore's {@code /menutest} (reflection, no API dependency). */
+    public java.util.Map<String, java.util.function.BiConsumer<org.bukkit.entity.Player, java.util.Set<String>>> menuPreviews() {
+        return me.lovelace.loveclaims.gui.ClaimMenuPreviews.previews(this);
+    }
+
+    public java.util.Map<String, java.util.List<String>> menuPreviewStates() {
+        return me.lovelace.loveclaims.gui.ClaimMenuPreviews.states(this);
+    }
     public AnchorManager getAnchorManager() { return anchorManager; }
     public UserManager getUserManager() { return userManager; }
     public RentalManager getRentalManager() { return rentalManager; }
