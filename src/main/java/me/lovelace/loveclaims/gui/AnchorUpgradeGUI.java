@@ -208,13 +208,18 @@ public class AnchorUpgradeGUI extends AbstractGUI {
 
     /** Reopens the craftsman hub (LoveTweaks) through its command, which accepts the call only for a moment. */
     private void backToHub() {
-        viewer.closeInventory();
-        viewer.setMetadata("craftsman_back_until", new org.bukkit.metadata.FixedMetadataValue(plugin, System.currentTimeMillis() + 3_000L));
-        try {
+        // One tick later (not inside this click) and without removing the window right after the call: a core that
+        // queues commands would run it without the window; the timestamp already ends the window by itself.
+        org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!viewer.isOnline()) return;
+            viewer.closeInventory();
+            viewer.setMetadata("craftsman_back_until", new org.bukkit.metadata.FixedMetadataValue(plugin, System.currentTimeMillis() + 3_000L));
             viewer.performCommand("craftsmanhub");
-        } finally {
-            viewer.removeMetadata("craftsman_back_until", plugin);
-        }
+            org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (viewer.getMetadata("craftsman_back_until").stream().noneMatch(v -> v.asLong() > System.currentTimeMillis()))
+                    viewer.removeMetadata("craftsman_back_until", plugin);
+            }, 80L);
+        });
     }
 
     private String reasonText(String key) {
