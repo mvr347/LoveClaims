@@ -52,6 +52,7 @@ public final class ConfirmMenuLayout {
     /** The invisible item, or null when ItemsAdder is absent or does not know it. */
     @Nullable
     private static ItemStack invisibleItem() {
+        if (me.lovelace.loveclaims.util.OwnContent.active()) return me.lovelace.loveclaims.util.OwnContent.item(INVISIBLE_ITEM);
         if (!Bukkit.getPluginManager().isPluginEnabled("ItemsAdder")) return null;
         for (String candidate : new String[]{"dev.beer.itemsadder.api.CustomStack", "beer.devs.itemsadder.api.CustomStack",
                 "dev.lone.itemsadder.api.CustomStack"}) {
@@ -88,6 +89,10 @@ public final class ConfirmMenuLayout {
     }
 
     private static String resolveBackground(Player viewer) {
+        if (me.lovelace.loveclaims.util.OwnContent.active()) {
+            String own = me.lovelace.loveclaims.util.OwnContent.glyphs(TITLE);
+            return backgroundResolved(own) ? own : null;
+        }
         var ia = Bukkit.getPluginManager().getPlugin("ItemsAdder");
         if (ia == null || !ia.isEnabled()) return null;
         for (String title : new String[]{TITLE, "&f%img_offset_-8%%img_confirm%"}) {

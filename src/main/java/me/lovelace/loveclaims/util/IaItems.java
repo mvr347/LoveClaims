@@ -23,6 +23,7 @@ public final class IaItems {
     @Nullable
     public static ItemStack get(@Nullable String id) {
         if (id == null || id.isBlank()) return null;
+        if (OwnContent.active()) return OwnContent.item(id);
         var ia = Bukkit.getPluginManager().getPlugin("ItemsAdder");
         if (ia == null || !ia.isEnabled()) return null;
         for (String root : ROOTS) {
