@@ -23,3 +23,5 @@
 
 - **Coin glyphs must go through `OwnContent.glyphs` before the PlaceholderAPI check (2026-12-25).** `CoinFormat.resolveGlyphs` still relied on PlaceholderAPI, so without it prices showed raw
   `%img_…%` although the content module has the image. When a plugin moves to another content source, check every place that resolves `%img_`.
+
+- **Переименование команды не меняет живые конфиги (2026-12-25, `/ac` -> `/claim`).** Старое имя осталось в уже лежащих `lang.yml` (чинит `ConfigManager#renameOldCommand`), в `command: ac` хаба LoveTweaks (подменяется в `CraftsmanHub`) и в плейсхолдерах `%advancedclaims_` у `scoreboard.yml` LoveEssential (`ModuleConfigs#renameClaimsPlaceholders`). Переименовывая команду или идентификатор PAPI, грепать все репозитории и папку живого сервера.

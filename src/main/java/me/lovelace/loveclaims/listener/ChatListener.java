@@ -185,7 +185,7 @@ public class ChatListener implements Listener {
     if (target.isOnline() && target.getPlayer() != null) {
         Component msg = plugin.getConfigManager().getMessage("invite-received", "player", player.getName())
                 .append(plugin.getConfigManager().getComponent("invite-accept-btn")
-                        .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/ac invite confirm"))
+                        .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/claim invite confirm"))
                         .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(plugin.getConfigManager().getComponent("invite-accept-hover"))));
         target.getPlayer().sendMessage(msg);
         plugin.getConfigManager().playSound(target.getPlayer(), "anchor-place");

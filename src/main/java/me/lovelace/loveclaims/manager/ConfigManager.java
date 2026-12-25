@@ -48,6 +48,7 @@ public class ConfigManager {
         File langFile = new File(plugin.getDataFolder(), "lang.yml");
         if (!langFile.exists()) plugin.saveResource("lang.yml", false);
         refreshOutdatedLang(langFile);
+        renameOldCommand(langFile);
         lang = YamlConfiguration.loadConfiguration(langFile);
         // Keys added in later versions must not show up as "Error: <key>" on servers that keep an
         // older lang.yml: the bundled file is the fallback for every key the server file lacks.
@@ -152,6 +153,17 @@ public class ConfigManager {
             plugin.getLogger().info("lang.yml updated to revision " + bundledRevision + "; the old file is lang.yml.bak-" + current);
         } catch (java.io.IOException e) {
             plugin.getLogger().warning("Could not refresh lang.yml: " + e.getMessage());
+        }
+    }
+
+    /** 2026-12-25: the main command was renamed from /ac to /claim; rewrite it in the server's own lang.yml. */
+    private void renameOldCommand(File langFile) {
+        try {
+            String text = java.nio.file.Files.readString(langFile.toPath());
+            String renamed = text.replaceAll("/ac(?![\\w-])", "/claim");
+            if (!renamed.equals(text)) java.nio.file.Files.writeString(langFile.toPath(), renamed);
+        } catch (java.io.IOException e) {
+            plugin.getLogger().warning("Could not rename /ac in lang.yml: " + e.getMessage());
         }
     }
 
