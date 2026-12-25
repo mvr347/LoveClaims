@@ -20,3 +20,6 @@
 - **`AnchorUpgradeGUI#backToHub` звал команду ремесленника внутри клика и снимал окно `craftsman_back_until` сразу (2026-12-21).** Тот же сбой, что у мастерской LoveTweaks (разделы не открывались, возможно на Soulshale): ядро, ставящее команды в очередь, выполняло их без окна. Теперь на следующий тик, окно истекает по метке времени (`LoveTweaks` проверяет её значение). Не проверено на живом сервере.
 
 - **Меню для `/menutest` (LoveCore, 2026-12-21)**: список в `gui/ClaimMenuPreviews`, отдаётся `LoveClaims#menuPreviews()`/`menuPreviewStates()`. Без состояний — свой клейм; любое состояние (или нет клейма) — демо-клейм и демо-участок в памяти, не регистрируются и не сохраняются. Конфирмы гемов не добавлены (нужен предмет гема). Открывашка обязана только открывать. Новое меню — добавить в список. Не проверено на живом сервере.
+
+- **Coin glyphs must go through `OwnContent.glyphs` before the PlaceholderAPI check (2026-12-25).** `CoinFormat.resolveGlyphs` still relied on PlaceholderAPI, so without it prices showed raw
+  `%img_…%` although the content module has the image. When a plugin moves to another content source, check every place that resolves `%img_`.

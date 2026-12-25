@@ -78,6 +78,7 @@ public final class CoinFormat {
      * PlaceholderAPI (or when it cannot resolve the name) the text is returned unchanged.
      */
     public static String resolveGlyphs(String text) {
+        text = OwnContent.glyphs(text); // no PlaceholderAPI needed
         if (text == null || !text.contains("%img_") || !Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) return text;
         try {
             return me.clip.placeholderapi.PlaceholderAPI.setPlaceholders((org.bukkit.OfflinePlayer) null, text);
