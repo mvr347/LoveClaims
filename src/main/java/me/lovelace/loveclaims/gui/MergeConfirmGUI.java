@@ -117,9 +117,9 @@ public class MergeConfirmGUI extends AbstractGUI {
                 + "</gold> <gray>предлагает объединить ваш клейм со своим. Вы станете менеджером объединённого клейма; "
                 + "ваш якорь и гемы вернутся вам.")));
         target.sendMessage(noItalic(MM.deserialize("<green>[Принять]</green>")
-                .clickEvent(ClickEvent.runCommand("/ac merge accept"))
+                .clickEvent(ClickEvent.runCommand("/claim merge accept"))
                 .append(Component.text("  "))
-                .append(MM.deserialize("<red>[Отклонить]</red>").clickEvent(ClickEvent.runCommand("/ac merge decline")))));
+                .append(MM.deserialize("<red>[Отклонить]</red>").clickEvent(ClickEvent.runCommand("/claim merge decline")))));
     }
 
     private void deny(String message) {

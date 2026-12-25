@@ -389,31 +389,6 @@ public final class LoveClaimsAPI {
     }
 
     /**
-     * Динамическое управление ролями из других плагинов (например, Clans).
-     * @deprecated Используйте {@link #updatePlayerRole(UUID, UUID, ClaimPermission, boolean)} вместо этого метода
-     *
-     * @param claimId        ID клейма
-     * @param playerUuid     UUID игрока
-     * @param permissionType Тип разрешения (BUILD, CONTAINERS и т.д.)
-     * @param state          Новое состояние
-     */
-    @Deprecated(forRemoval = true)
-    public void updatePlayerRole(UUID claimId, UUID playerUuid, String permissionType, boolean state) {
-        if (permissionType == null) return;
-
-        ClaimPermission permission = null;
-        try {
-            permission = ClaimPermission.valueOf(permissionType.toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException e) {
-            // Игнорируем неверный тип разрешения
-        }
-
-        if (permission != null) {
-            updatePlayerRole(claimId, playerUuid, permission, state);
-        }
-    }
-
-    /**
      * Показать игроку визуальные границы вокруг BoundingBox.
      * Эта визуализация использует BlockDisplay entities и не конфликтует с блоками в мире.
      *

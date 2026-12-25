@@ -21,9 +21,7 @@ public class PAPIExpansion extends PlaceholderExpansion {
 
     @Override
     public @NotNull String getIdentifier() {
-        // ВАЖНО: identifier оставлен как "advancedclaims" для обратной совместимости
-        // с уже настроенными плейсхолдерами %advancedclaims_...% на серверах (HUD, scoreboard и т.д.)
-        return "advancedclaims";
+        return "loveclaims";
     }
 
     @Override

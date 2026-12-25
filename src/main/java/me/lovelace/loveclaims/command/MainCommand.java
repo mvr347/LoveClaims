@@ -167,7 +167,7 @@ public class MainCommand implements CommandExecutor, org.bukkit.command.TabCompl
                             if (target.isOnline() && target.getPlayer() != null) {
                                 net.kyori.adventure.text.Component msg = plugin.getConfigManager().getMessage("invite-received", "player", player.getName())
                                         .append(plugin.getConfigManager().getComponent("invite-accept-btn")
-                                                .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/ac invite confirm"))
+                                                .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/claim invite confirm"))
                                                 .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(plugin.getConfigManager().getComponent("invite-accept-hover"))));
                                 target.getPlayer().sendMessage(msg);
                                 plugin.getConfigManager().playSound(target.getPlayer(), "anchor-place");
@@ -370,7 +370,7 @@ public class MainCommand implements CommandExecutor, org.bukkit.command.TabCompl
         player.openInventory(new me.lovelace.loveclaims.gui.ClaimPickerGUI(plugin, player, homes, true).getInventory());
     }
 
-    /** /ac merge: open the merge menu for the claim you stand in; /ac merge accept|decline answers a request. */
+    /** /claim merge: open the merge menu for the claim you stand in; /claim merge accept|decline answers a request. */
     private void handleMerge(Player player, String[] args) {
         var merger = plugin.getClaimMerger();
         if (args.length >= 2 && (args[1].equalsIgnoreCase("accept") || args[1].equalsIgnoreCase("decline"))) {

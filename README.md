@@ -175,7 +175,7 @@ protection:
 ### Обязательные
 
 - **PlaceholderAPI** — интеграция плейсхолдеров
-- **Paper 1.21** — базовый Minecraft сервер
+- **Paper 26.3+** — базовый Minecraft сервер
 
 ### Мягкие зависимости
 
@@ -204,7 +204,7 @@ protection:
 mvn clean package
 ```
 
-Java 21, Paper 1.21.11.
+Java 25, Paper 26.3+.
 
 ## Структура данных
 

@@ -397,11 +397,11 @@ class GemAndAnchorSystemTest {
         assertTrue(denied.contains("прав"), "Expected denial message, got: " + denied);
 
         // Tab completion checks
-        var mainCmd = plugin.getCommand("ac").getTabCompleter();
+        var mainCmd = plugin.getCommand("claim").getTabCompleter();
         assertNotNull(mainCmd);
-        assertTrue(mainCmd.onTabComplete(owner, plugin.getCommand("ac"), "loveclaims", new String[]{"gem", ""})
+        assertTrue(mainCmd.onTabComplete(owner, plugin.getCommand("claim"), "loveclaims", new String[]{"gem", ""})
                 .containsAll(List.of("give", "givehybrid", "list", "inspect")));
-        assertTrue(mainCmd.onTabComplete(stranger, plugin.getCommand("ac"), "loveclaims", new String[]{"gem", ""})
+        assertTrue(mainCmd.onTabComplete(stranger, plugin.getCommand("claim"), "loveclaims", new String[]{"gem", ""})
                 .isEmpty());
     }
 
@@ -697,19 +697,19 @@ class GemAndAnchorSystemTest {
         assertTrue(world.getEntitiesByClass(org.bukkit.entity.Item.class).isEmpty(),
                 "Piston-pushed player-placed melon must still be tracked and skip double-drop");
 
-        // /ac home <name> resolves named claim (MockBukkit's EntityMock.teleportAsync is unimplemented,
+        // /claim home <name> resolves named claim (MockBukkit's EntityMock.teleportAsync is unimplemented,
         // so verify either successful teleport or that teleportAsync was invoked on the claim's home)
         owner.teleport(new Location(world, 0, 70, 0));
         assertEquals(1500, claim.getHomeLocation().getBlockX());
         assertEquals(1500, claim.getHomeLocation().getBlockZ());
         // the default 10 s warm-up: nothing moves at once
-        assertTrue(server.dispatchCommand(owner, "ac home MyFarm"));
+        assertTrue(server.dispatchCommand(owner, "claim home MyFarm"));
         assertEquals(0, owner.getLocation().getBlockX());
         plugin.getClaimTeleport().shutdown();
         // without the warm-up the teleport runs at once
         plugin.getConfig().set("teleport.delay-seconds", 0);
         try {
-            assertTrue(server.dispatchCommand(owner, "ac home MyFarm"));
+            assertTrue(server.dispatchCommand(owner, "claim home MyFarm"));
             assertEquals(1500, owner.getLocation().getBlockX());
             assertEquals(1500, owner.getLocation().getBlockZ());
         } catch (org.bukkit.command.CommandException ex) {

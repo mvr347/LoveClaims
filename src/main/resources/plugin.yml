@@ -7,9 +7,9 @@ softdepend: [ItemsAdder]
 authors: [lovelace]
 description: Advanced anchor-based claiming system.
 commands:
-  ac:
+  claim:
     description: Основная команда клеймов
-    aliases: [ claim, claims, loveclaims, клейм ]
+    aliases: [ claims, loveclaims, клейм ]
   rental:
     description: Управление арендой
     aliases: [ rent ]

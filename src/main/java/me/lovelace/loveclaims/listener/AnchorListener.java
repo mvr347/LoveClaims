@@ -258,7 +258,7 @@ public class AnchorListener implements Listener {
             // истолкован как клик подтверждения - саму отмену это не затрагивает.
             if (System.currentTimeMillis() - pending.createdAt() < 500) return;
 
-            Bukkit.dispatchCommand(player, "ac confirm");
+            Bukkit.dispatchCommand(player, "claim confirm");
         }
     }
 

@@ -32,7 +32,7 @@ prefix: "<gradient:#55FF55:#00AA00>Территория</gradient> <white>»</wh
 # ===== ОБЫЧНЫЕ СООБЩЕНИЯ =====
 no-permission: "<red>У вас нет прав!"
 player-only: "<red>Эта команда только для игроков!"
-claim-create-confirm: "<green>Сетка построена! Пропишите <yellow>/ac confirm <green>для подтверждения."
+claim-create-confirm: "<green>Сетка построена! Пропишите <yellow>/claim confirm <green>для подтверждения."
 claim-created: "<green>Клейм успешно создан!"
 claim-overlap: "<red>Эта территория пересекается с чужим клеймом!"
 proximity-border:
@@ -42,7 +42,7 @@ anchor-cancel: "<yellow>Отмена создания клейма. Костер
 border-shown: "<green>Границы клейма подсвечены на <white>{seconds}</white> сек."
 border-hidden: "<yellow>Границы клейма скрыты."
 border-cooldown: "<red>Границы можно показать снова через <white>{seconds}</white> сек."
-claim-create-hint: "<green>Регион создан! Напишите <yellow>/ac confirm <green>или правый клик костром для подтверждения."
+claim-create-hint: "<green>Регион создан! Напишите <yellow>/claim confirm <green>или правый клик костром для подтверждения."
 not-in-claim: "<red>У вас нет доступных клеймов!"
 not-in-your-claim: "<red>Вы находитесь не в своем клейме!"
 teleport-home: "<green>Вы телепортированы на точку дома клейма!"
@@ -53,7 +53,6 @@ deny-pearl: "<red>Использование эндер-жемчуга здес�
 deny-chorus: "<red>Использование коруса здесь запрещено!"
 deny-interact: "<red>Взаимодействие запрещено!"
 deny-elytra: "<red>Полеты на элитрах здесь запрещены!"
-deny-portal-chested: "<red>Нельзя проходить портал верхом на транспорте или животном с сундуком!"
 deny-entry: "<red>Владелец запретил вход на эту территорию!"
 member-added: "<green>Игрок <yellow>{player} <green>добавлен в клейм!"
 member-removed: "<red>Игрок удален из клейма."
@@ -108,7 +107,7 @@ rental-payment-success: "<green>Вы успешно арендовали пло�
 rental-insufficient-funds: "<red>Не хватает монет в инвентаре! Нужно: {price}"
 rental-no-economy: "<red>Оплата аренды сейчас недоступна: экономика сервера не загружена."
 rental-multiple-claims: "<yellow>У вас есть доступ к нескольким плотам:"
-rental-multiple-claims-hint: "<yellow>Используйте <gold>/ac <ник><yellow>, чтобы открыть меню нужного плота."
+rental-multiple-claims-hint: "<yellow>Используйте <gold>/claim <ник><yellow>, чтобы открыть меню нужного плота."
 rental-claim-not-found: "<red>Арендный плот с таким именем не найден!"
 rental-tax-paid: "<green>С вашего инвентаря списан налог за аренду: <yellow>{amount}."
 rental-tax-failed: "<red>У вас недостаточно средств для оплаты налога ({amount})! Аренда аннулирована."
@@ -186,15 +185,15 @@ actionbar-leave: "<gray>Вы покинули территорию"
 # Единый header/body/footer формат для всех help-выводов плагина: разделитель, список
 # "<green>/команда аргументы</green> <gray>- описание</gray>", разделитель.
 
-# --- /ac help ---
+# --- /claim help ---
 command-help-header: "<dark_gray>========== <aqua>LoveClaims Помощь</aqua> ==========</dark_gray>"
 command-help-body:
-  - "<aqua>/ac</aqua> <gray>- Открыть меню клейма</gray>"
-  - "<aqua>/ac show</aqua> <gray>- Показать границы клейма</gray>"
-  - "<aqua>/ac home</aqua> <gray>- Телепорт на базу клейма</gray>"
-  - "<aqua>/ac invite <ник></aqua> <gray>- Пригласить игрока в клейм</gray>"
-  - "<aqua>/ac invite confirm</aqua> <gray>- Принять приглашение</gray>"
-  - "<aqua>/ac move</aqua> <gray>- Свернуть свой клейм</gray>"
+  - "<aqua>/claim</aqua> <gray>- Открыть меню клейма</gray>"
+  - "<aqua>/claim show</aqua> <gray>- Показать границы клейма</gray>"
+  - "<aqua>/claim home</aqua> <gray>- Телепорт на базу клейма</gray>"
+  - "<aqua>/claim invite <ник></aqua> <gray>- Пригласить игрока в клейм</gray>"
+  - "<aqua>/claim invite confirm</aqua> <gray>- Принять приглашение</gray>"
+  - "<aqua>/claim move</aqua> <gray>- Свернуть свой клейм</gray>"
   - "<aqua>/rental</aqua> <gray>- Меню аренды участков (алиас: /rent)</gray>"
 command-help-admin: "<aqua>/loveclaimsadmin</aqua> <gray>- Административные команды LoveClaims</gray>"
 command-help-footer: "<dark_gray>=========================================</dark_gray>"
@@ -397,7 +396,7 @@ taxer-npc-name: "<yellow>Сборщик налогов"
 # ===== РАЗНЫЕ СООБЩЕНИЯ =====
 msg-anchor-cancel: "<red>Создание клейма отменено: вы убрали костер из руки."
 msg-invite-list-entry: "<gray>- Клейм игрока <green>{player}"
-msg-invite-usage: "<red>Использование: /ac invite <ник> или /ac invite confirm"
+msg-invite-usage: "<red>Использование: /claim invite <ник> или /claim invite confirm"
 msg-rental-list-footer: "<gray>Используйте <yellow>/rental <название> <gray>для открытия меню."
 msg-rental-admin-no-plots: "<red>Нет арендных участков. Создайте через /rental admin create ..."
 msg-rental-admin-exists: "<red>Плот с таким именем уже существует!"

@@ -111,8 +111,8 @@ public class LoveClaims extends JavaPlugin {
 
             // 6. Регистрация команд
             MainCommand mainCommand = new MainCommand(this);
-            getCommand("ac").setExecutor(mainCommand);
-            getCommand("ac").setTabCompleter(mainCommand);
+            getCommand("claim").setExecutor(mainCommand);
+            getCommand("claim").setTabCompleter(mainCommand);
             RentalCommand rentalCommand = new RentalCommand(this);
             getCommand("rental").setExecutor(rentalCommand);
             getCommand("rental").setTabCompleter(rentalCommand);
