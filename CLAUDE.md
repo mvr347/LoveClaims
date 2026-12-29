@@ -25,3 +25,6 @@
   `%img_…%` although the content module has the image. When a plugin moves to another content source, check every place that resolves `%img_`.
 
 - **Переименование команды не меняет живые конфиги (2026-12-25, `/ac` -> `/claim`).** Старое имя осталось в уже лежащих `lang.yml` (чинит `ConfigManager#renameOldCommand`), в `command: ac` хаба LoveTweaks (подменяется в `CraftsmanHub`) и в плейсхолдерах `%advancedclaims_` у `scoreboard.yml` LoveEssential (`ModuleConfigs#renameClaimsPlaceholders`). Переименовывая команду или идентификатор PAPI, грепать все репозитории и папку живого сервера.
+
+- **Мёртвая текстура головы = обычный Стив (2026-12-29).** Стрелка «дальше» (`9c8c2a01…`, 65 символов) стояла в `HeadTextures` и `heads.yml`. Хеш длиннее 64 символов или посторонняя буква в base64 не открывается никогда; проверять `love.py heads` (без сети ловит битые, с сетью и 404).
+  Старый `heads.yml` на сервере переживает обновление jar, поэтому битое значение из файла заменяется значением из плагина (`HeadValues`). На живом сервере не проверено.
