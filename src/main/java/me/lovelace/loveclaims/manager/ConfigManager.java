@@ -160,7 +160,9 @@ public class ConfigManager {
     private void renameOldCommand(File langFile) {
         try {
             String text = java.nio.file.Files.readString(langFile.toPath());
-            String renamed = text.replaceAll("/ac(?![\\w-])", "/claim");
+            // 2026-12-29: improved gems lost their workbench recipe, so the old hint in a live file would lie.
+            String renamed = text.replaceAll("/ac(?![\\w-])", "/claim")
+                    .replace("Нужен улучшенный гем: его делают на верстаке из двух базовых.", "Нужен улучшенный гем.");
             if (!renamed.equals(text)) java.nio.file.Files.writeString(langFile.toPath(), renamed);
         } catch (java.io.IOException e) {
             plugin.getLogger().warning("Could not rename /ac in lang.yml: " + e.getMessage());

@@ -217,7 +217,7 @@ gems:
       HASTE: 2
       SPEED: 1
 
-  # ===== УЛУЧШЕННЫЕ ГЕМЫ (2026-11-24): игрок делает на верстаке из 2 базовых гемов одного вида =====
+  # ===== УЛУЧШЕННЫЕ ГЕМЫ (2026-11-24): крафта на верстаке нет (владелец, 2026-12-29) =====
   # Между базовым и модифицированным (модифицированный гем получают у ремесленника за монеты или в награду за квест).
   improved_domain:
     rarity: IMPROVED
@@ -230,17 +230,6 @@ gems:
       - ""
       - "<gray>Заметно расширяет границы клейма.</gray>"
     radius-bonus: 10
-    recipe:
-      enabled: true
-      base-gem: domain
-      shape:
-        - " G "
-        - "PEP"
-        - " G "
-      ingredients:
-        G: AMETHYST_SHARD
-        E: ECHO_SHARD
-        P: PRISMARINE_CRYSTALS
 
   improved_demos:
     rarity: IMPROVED
@@ -253,17 +242,6 @@ gems:
       - ""
       - "<gray>Добавляет слоты участников.</gray>"
     members-bonus: 3
-    recipe:
-      enabled: true
-      base-gem: demos
-      shape:
-        - " G "
-        - "PEP"
-        - " G "
-      ingredients:
-        G: EMERALD
-        E: ECHO_SHARD
-        P: PRISMARINE_CRYSTALS
 
   improved_ceres:
     rarity: IMPROVED
@@ -276,17 +254,6 @@ gems:
       - ""
       - "<gray>Ускоряет рост урожая в клейме.</gray>"
     crop-growth-multiplier: 0.35
-    recipe:
-      enabled: true
-      base-gem: ceres
-      shape:
-        - " G "
-        - "PEP"
-        - " G "
-      ingredients:
-        G: PRISMARINE_CRYSTALS
-        E: ECHO_SHARD
-        P: PRISMARINE_CRYSTALS
 
   improved_vita:
     rarity: IMPROVED
@@ -301,17 +268,6 @@ gems:
     effects:
       REGENERATION: 1
       SATURATION: 1
-    recipe:
-      enabled: true
-      base-gem: vita
-      shape:
-        - " G "
-        - "PEP"
-        - " G "
-      ingredients:
-        G: GHAST_TEAR
-        E: ECHO_SHARD
-        P: PRISMARINE_CRYSTALS
 
   # ===== ЛЕГЕНДАРНЫЕ СЛИЯНИЯ (АРХОНТЫ, БЕЗ КРАФТА) =====
   archon_domain_demos:
