@@ -34,7 +34,7 @@ public final class HeadTextures {
     public static final String HEAD_HIDE_ANCHOR =
             HeadsConfig.get("hide-anchor", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvODI1MzBmMzAxZDFhNDA2NDcyNjEzY2UzNTgwNzgwYTUzYmFmZGI2MWM4NzE0ZGQzNWRmYTU0NDQwYmFhMjE2YiJ9fX0=");
     public static final String HEAD_MOVE_ANCHOR =
-            HeadsConfig.get("move-anchor", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYTZjYjhkM2UxZjgwNTNiN2Q1ODFkMzg5YjljYmY2MTI2Y2RkYjJjYjc1NDQ5N2U1NWYxY2FmNGI4ODU1YTMifX19");
+            HeadsConfig.get("move-anchor", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvY2UzNGM5ZWVhY2QxZjMzNWRjMTA3NzdmMzBlMGQzYmNkMzM4ZmU4OTY1ZDM2NWQ2NDU2YjU2OGE1ZjQ5NmQyOSJ9fX0=");
     public static final String HEAD_PROMOTE =
             HeadsConfig.get("promote", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMzA0MGZlODM2YTZjMmZiZDJjN2E5YzhlYzZiZTUxNzRmZGRmMWFjMjBmNTVlMzY2MTU2ZmE1ZjcxMmUxMCJ9fX0=");
     public static final String HEAD_DEMOTE =
@@ -42,9 +42,9 @@ public final class HeadTextures {
 
     // gui-gen-5: пагинация (только 54-слотовые меню, слоты 36/44)
     public static final String HEAD_ARROW_LEFT =
-            HeadsConfig.get("arrow-left", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvODRkZjJjZWZhZDQ4YzEwMDYzZDczNTM5OWY5MDRmYWE0NjA4ZmQ0NjZkZWYxZGU5ZTU1YjFhMzY2NWUzODYwMyJ9fX0=");
+            HeadsConfig.get("arrow-left", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjZkYWI3MjcxZjRmZjA0ZDU0NDAyMTkwNjdhMTA5YjVjMGMxZDFlMDFlYzYwMmMwMDIwNDc2ZjdlYjYxMjE4MCJ9fX0=");
     public static final String HEAD_ARROW_RIGHT =
-            HeadsConfig.get("arrow-right", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOWM4YzJhMDExYmU4ZTI2NDk4YjAzNmJjNDA3OTc3NDA4ODczYTYxYTc0MjYxMmM0OTdhMjI1MzU5YTMwYjRjZDMifX19");
+            HeadsConfig.get("arrow-right", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOGFhMTg3ZmVkZTg4ZGUwMDJjYmQ5MzA1NzVlYjdiYTQ4ZDNiMWEwNmQ5NjFiZGM1MzU4MDA3NTBhZjc2NDkyNiJ9fX0=");
 
     /**
      * Текстура «зелёного стекла» для голов-дисплеев предпросмотра границ клейма
@@ -54,7 +54,7 @@ public final class HeadTextures {
             HeadsConfig.get("preview-glass-green", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNjQ5NjAxMTMwNzNiNTIwNDRkNzA3OTk2NTQxOTYyMTkyMjMxOGE5ZTk5ZDc2NzE3MGIxNDI4ZGVkNDhjN2NlNSJ9fX0=");
 
     public static final String HEAD_BORDER =
-            HeadsConfig.get("border", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMTRiZTVhN2NlMWE4YjVlYjQzNzRhYjhkOTM3MTQ0N2MzMjhhNWM4ZDI3NjI2YmE3NjE3NDYwY2NlNDcyNmNhNSJ9fX0=");
+            HeadsConfig.get("border", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNzk5MjRiY2ZkN2VjNmVhNDM3NDM4Yjc1YjcyZWU0MWEyYjU3MTA0ZGJhMjVlY2FmYTYxMThlNjhlMWI4MWM5ZCJ9fX0=");
     public static final String HEAD_PERMISSION_BUILD = HeadsConfig.get("permission-build", HEAD_MOVE_ANCHOR);
     public static final String HEAD_PERMISSION_CONTAINERS = HeadsConfig.get("permission-containers", HEAD_INFO);
     public static final String HEAD_PERMISSION_INTERACT = HeadsConfig.get("permission-interact", HEAD_HIDE_ANCHOR);
