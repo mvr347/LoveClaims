@@ -14,7 +14,7 @@ import java.util.List;
 import static me.lovelace.loveclaims.textures.HeadTextures.*;
 
 /**
- * The craftsman turns an improved gem (made by the player on a workbench) into a modified one for coins.
+ * The craftsman turns an improved gem into a modified one for coins.
  * The player clicks the gem in their own inventory; a confirmation follows. Opened from the anchor master's
  * menu, so Back returns there. 27 slots, one content button in the centre of the work row.
  */
