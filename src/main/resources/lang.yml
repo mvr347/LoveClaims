@@ -833,7 +833,7 @@ gem-modify.button-lore:
   - ""
   - "&8&m─────────────────────"
   - "&aПКМ &8— &7по улучшенному гему в инвентаре"
-gem-modify.not-improved: "<red>Нужен улучшенный гем."
+gem-modify.not-improved: "<red>Нужен улучшенный гем: его делают на верстаке из двух базовых."
 gem-modify.confirm-title: "&6Модифицировать гем?"
 gem-modify.confirm-name: "&aМодифицировать"
 gem-modify.confirm-lore:

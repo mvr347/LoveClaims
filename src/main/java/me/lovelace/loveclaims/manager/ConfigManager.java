@@ -104,6 +104,12 @@ public class ConfigManager {
                     changed = true;
                     continue;
                 }
+                // 2026-12-30: the workbench recipe of improved gems is back; a file written while it was gone lacks it.
+                if (id.startsWith("improved_") && !gems.contains("gems." + id + ".recipe")
+                        && freshGems.contains(id + ".recipe")) {
+                    gems.set("gems." + id + ".recipe", freshGems.getConfigurationSection(id + ".recipe"));
+                    changed = true;
+                }
                 // ItemsAdder ids of existing gems are added once; a key the admin set (even blank) stays as it is.
                 String ia = freshGems.getString(id + ".itemsadder", "");
                 if (!ia.isBlank() && gems.contains("gems." + id) && !gems.contains("gems." + id + ".itemsadder")) {
@@ -128,7 +134,7 @@ public class ConfigManager {
             }
             if (changed) {
                 gems.save(gemsFile);
-                plugin.getLogger().info("gems.yml: added the improved gems and ItemsAdder ids");
+                plugin.getLogger().info("gems.yml: added the improved gems, their recipes or ItemsAdder ids");
             }
         } catch (java.io.IOException e) {
             plugin.getLogger().warning("Could not update gems.yml: " + e.getMessage());
@@ -160,9 +166,9 @@ public class ConfigManager {
     private void renameOldCommand(File langFile) {
         try {
             String text = java.nio.file.Files.readString(langFile.toPath());
-            // 2026-12-29: improved gems lost their workbench recipe, so the old hint in a live file would lie.
+            // 2026-12-30: the workbench recipe is back, so restore the hint that was shortened while it was gone.
             String renamed = text.replaceAll("/ac(?![\\w-])", "/claim")
-                    .replace("Нужен улучшенный гем: его делают на верстаке из двух базовых.", "Нужен улучшенный гем.");
+                    .replace("Нужен улучшенный гем.", "Нужен улучшенный гем: его делают на верстаке из двух базовых.");
             if (!renamed.equals(text)) java.nio.file.Files.writeString(langFile.toPath(), renamed);
         } catch (java.io.IOException e) {
             plugin.getLogger().warning("Could not rename /ac in lang.yml: " + e.getMessage());
