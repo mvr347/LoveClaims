@@ -123,11 +123,26 @@ class GemAndAnchorSystemTest {
     }
 
     @Test
+    void serverGemsFileWrittenWithoutImprovedRecipeGetsItBack() throws Exception {
+        java.io.File file = new java.io.File(plugin.getDataFolder(), "gems.yml");
+        var cfg = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file);
+        cfg.set("gems.improved_domain.recipe", null);
+        cfg.set("gems.improved_vita.recipe.enabled", false);
+        cfg.save(file);
+
+        plugin.getConfigManager().loadAll();
+        plugin.getGemRegistry().reload();
+
+        assertNotNull(Bukkit.getRecipe(new NamespacedKey(plugin, "gem_craft_improved_domain")));
+        // the admin's own switch stays
+        assertNull(Bukkit.getRecipe(new NamespacedKey(plugin, "gem_craft_improved_vita")));
+    }
+
+    @Test
     void legendaryGemsHaveZeroCraftRecipesWhileBasicAndModifiedAreLoaded() {
         GemRegistry reg = plugin.getGemRegistry();
         assertEquals(25, reg.getAllDescriptors().size());
-        // improved and modified gems are never made on a workbench
-        assertNull(Bukkit.getRecipe(new NamespacedKey(plugin, "gem_craft_improved_domain")));
+        // a modified gem is never made on a workbench (craftsman or quest only)
         assertNull(Bukkit.getRecipe(new NamespacedKey(plugin, "gem_craft_modified_domain")));
 
         // Ensure NO recipe produces a LEGENDARY gem
@@ -455,6 +470,29 @@ class GemAndAnchorSystemTest {
         GemRegistry reg = plugin.getGemRegistry();
         GemFactory factory = plugin.getGemFactory();
 
+        // 1. Raw vanilla AMETHYST_SHARD must NOT craft improved_domain (two real basic gems are required)
+        Recipe impRecipe = Bukkit.getRecipe(new NamespacedKey(plugin, "gem_craft_improved_domain"));
+        assertNotNull(impRecipe);
+        CraftingInventory modInv = (CraftingInventory) Bukkit.createInventory(null, InventoryType.WORKBENCH);
+        modInv.setMatrix(new ItemStack[]{
+                null, new ItemStack(Material.AMETHYST_SHARD), null,
+                new ItemStack(Material.PRISMARINE_CRYSTALS), new ItemStack(Material.ECHO_SHARD), new ItemStack(Material.PRISMARINE_CRYSTALS),
+                null, new ItemStack(Material.AMETHYST_SHARD), null
+        });
+        modInv.setResult(impRecipe.getResult().clone());
+        InventoryView modView = mockView(owner, modInv);
+        Bukkit.getPluginManager().callEvent(new PrepareItemCraftEvent(modInv, modView, false));
+        assertNull(modInv.getResult(), "Raw vanilla AMETHYST_SHARD must not craft improved_domain");
+
+        // Two real domain gems in place of the shards must allow it
+        ItemStack[] validModMatrix = modInv.getMatrix().clone();
+        validModMatrix[1] = reg.createGemItem("domain", 1);
+        validModMatrix[7] = reg.createGemItem("domain", 1);
+        modInv.setMatrix(validModMatrix);
+        modInv.setResult(impRecipe.getResult().clone());
+        Bukkit.getPluginManager().callEvent(new PrepareItemCraftEvent(modInv, modView, false));
+        assertNotNull(modInv.getResult(), "Two real domain gems should craft improved_domain");
+
         // 2. Vanilla CAMPFIRE must NOT craft tier-2 anchor
         Recipe tier2Recipe = Bukkit.getRecipe(new NamespacedKey(plugin, "anchor_upgrade_tier_2_0"));
         assertNotNull(tier2Recipe);
@@ -491,12 +529,12 @@ class GemAndAnchorSystemTest {
         assertNull(pairInv.getResult(), "Unmatched 2-gem combo must clear any external recipe result");
 
         // 4. CrafterCraftEvent must cancel plugin recipes
-        if (tier2Recipe instanceof CraftingRecipe cr) {
+        if (impRecipe instanceof CraftingRecipe cr) {
             var crafterBlock = world.getBlockAt(10, 64, 10);
             crafterBlock.setType(Material.CRAFTER);
             CrafterCraftEvent crafterEvent = new CrafterCraftEvent(crafterBlock, cr, cr.getResult().clone());
             Bukkit.getPluginManager().callEvent(crafterEvent);
-            assertTrue(crafterEvent.isCancelled(), "1.21 Crafter must not bypass custom ingredient checks");
+            assertTrue(crafterEvent.isCancelled(), "1.21 Crafter must not bypass custom gem ingredient checks");
         }
 
         // 5. CraftItemEvent shift-click rolls individual hybrids and consumes ingredients

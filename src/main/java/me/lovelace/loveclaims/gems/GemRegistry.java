@@ -229,9 +229,9 @@ public final class GemRegistry {
                 GemDescriptor desc = descriptors.get(normId);
                 if (!(desc instanceof PureGemDescriptor pure)) continue;
                 if (!pure.rarity().isCraftable()) continue; // Hard block for LEGENDARY
-                // Improved and modified gems are never made on a workbench (owner, 2026-12-29 for improved):
+                // A modified gem is made at the craftsman (coins) or given for a quest, never on a workbench:
                 // an old gems.yml may still carry the former workbench recipe, so it is ignored here.
-                if (pure.rarity() == GemRarity.IMPROVED || pure.rarity() == GemRarity.MODIFIED) continue;
+                if (pure.rarity() == GemRarity.MODIFIED) continue;
 
                 ConfigurationSection recipeSec = pureSection.getConfigurationSection(id + ".recipe");
                 if (recipeSec == null || !recipeSec.getBoolean("enabled", false)) continue;
