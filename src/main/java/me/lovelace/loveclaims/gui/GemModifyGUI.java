@@ -1,5 +1,6 @@
 package me.lovelace.loveclaims.gui;
 
+import me.lovelace.loveclaims.util.NpcTax;
 import dev.lovelace.lovecore.api.economy.MoneyConfig;
 import me.lovelace.loveclaims.LoveClaims;
 import me.lovelace.loveclaims.util.CoinFormat;
@@ -29,7 +30,12 @@ public class GemModifyGUI extends AbstractGUI {
         setMenuItems();
     }
 
-    static long cost(LoveClaims plugin) {
+    /** The price for this player, reputation tax included. */
+    static long cost(LoveClaims plugin, Player player) {
+        return NpcTax.apply(player.getUniqueId(), baseCost(plugin));
+    }
+
+    private static long baseCost(LoveClaims plugin) {
         ConfigurationSection sec = plugin.getConfig().getConfigurationSection("gems.modify");
         if (sec == null) return 0L;
         try {
@@ -49,7 +55,7 @@ public class GemModifyGUI extends AbstractGUI {
         inventory.setItem(0, createHead(HEAD_NPC, GuiText.name(plugin, "gem-modify.head-name"),
                 GuiText.lore(plugin, "gem-modify.head-lore")));
         inventory.setItem(centeredRowSlots(1)[0], createHead(HEAD_INFO, GuiText.name(plugin, "gem-modify.button-name"),
-                GuiText.lore(plugin, "gem-modify.button-lore", "cost", costText(plugin, cost(plugin)))));
+                GuiText.lore(plugin, "gem-modify.button-lore", "cost", costText(plugin, cost(plugin, viewer)))));
         setFooterButtons(null,
                 createHead(HEAD_BACK, plugin.getConfigManager().getComponent("common.back"), null),
                 createHead(HEAD_BARRIER, plugin.getConfigManager().getComponent("common.close"), null));
@@ -95,7 +101,7 @@ public class GemModifyGUI extends AbstractGUI {
             return;
         }
         // 2026-11-30: without the coins the confirmation does not open at all; the player is told here what is missing.
-        long coins = cost(plugin);
+        long coins = cost(plugin, viewer);
         if (coins > 0 && !GemFuseGUI.hasCoins(viewer, coins)) {
             plugin.getConfigManager().playSound(viewer, "gui-error");
             viewer.sendMessage(plugin.getConfigManager().getMessage("gem-modify.no-coins"));

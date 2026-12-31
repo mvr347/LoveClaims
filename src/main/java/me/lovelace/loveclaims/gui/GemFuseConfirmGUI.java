@@ -61,7 +61,7 @@ public class GemFuseConfirmGUI extends AbstractGUI {
         if (tier3()) {
             lore.add(Component.empty());
             lore.add(GuiText.name(plugin, "gemFuseConfirmGUI.t7"));
-            long coins = GemFuseGUI.extraCoins(plugin);
+            long coins = GemFuseGUI.extraCoins(plugin, viewer);
             if (coins > 0) {
                 boolean ok = GemFuseGUI.hasCoins(viewer, coins);
                 lore.add(noItalic(MM.deserialize((ok ? "  <green>✓ " : "  <red>✕ ") + "<gray>Казна: <white>"
@@ -128,7 +128,7 @@ public class GemFuseConfirmGUI extends AbstractGUI {
             return;
         }
 
-        long coins = tier3() ? GemFuseGUI.extraCoins(plugin) : 0L;
+        long coins = tier3() ? GemFuseGUI.extraCoins(plugin, viewer) : 0L;
         Map<Material, Integer> ingredients = tier3() ? GemFuseGUI.extraIngredients(plugin) : Map.of();
         for (Map.Entry<Material, Integer> e : ingredients.entrySet()) {
             if (count(e.getKey()) < e.getValue()) {
