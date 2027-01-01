@@ -1,5 +1,6 @@
 package me.lovelace.loveclaims.gui;
 
+import me.lovelace.loveclaims.util.NpcTax;
 import dev.lovelace.lovecore.api.LoveCore;
 import dev.lovelace.lovecore.api.economy.LoveEconomy;
 import me.lovelace.loveclaims.LoveClaims;
@@ -113,12 +114,17 @@ public class AnchorUpgradeGUI extends AbstractGUI {
     private String upgradeBlocker(ClaimTier current) {
         if (current == null || !current.canUpgradeAtNpc() || plugin.getAnchorManager().getTier(current.upgradeTargetId()) == null)
             return "reason-modified";
-        long cost = current.upgradeCost();
+        long cost = upgradeCost(current);
         if (cost > 0) {
             var eco = LoveCore.service(LoveEconomy.class);
             if (eco.isEmpty() || !eco.get().has(viewer, cost)) return "reason-no-money";
         }
         return null;
+    }
+
+    /** What this player pays for the upgrade, reputation tax included. */
+    private long upgradeCost(ClaimTier tier) {
+        return NpcTax.apply(viewer.getUniqueId(), tier.upgradeCost());
     }
 
     private String fuseBlocker(Claim claim) {
@@ -142,8 +148,8 @@ public class AnchorUpgradeGUI extends AbstractGUI {
             lore.add(GuiText.name(plugin, "anchorUpgradeGUI.card-section"));
             lore.add(GuiText.name(plugin, "anchorUpgradeGUI.card-slots", "from", String.valueOf(current.gemSlots()), "to", String.valueOf(target.gemSlots())));
             lore.add(GuiText.name(plugin, "anchorUpgradeGUI.card-radius", "from", String.valueOf(current.radiusX()), "to", String.valueOf(target.radiusX())));
-            lore.add(current.upgradeCost() > 0
-                    ? GuiText.name(plugin, "anchorUpgradeGUI.card-cost", "cost", CoinFormat.formatGlyphs(current.upgradeCost()))
+            lore.add(upgradeCost(current) > 0
+                    ? GuiText.name(plugin, "anchorUpgradeGUI.card-cost", "cost", CoinFormat.formatGlyphs(upgradeCost(current)))
                     : GuiText.name(plugin, "anchorUpgradeGUI.card-free"));
         }
         if (claim != null && claim.getPermanentGem() != null) {
@@ -250,7 +256,7 @@ public class AnchorUpgradeGUI extends AbstractGUI {
             setMenuItems();
             return;
         }
-        long cost = current.upgradeCost();
+        long cost = upgradeCost(current);
         if (!checkAndCharge(cost)) return;
 
         AnchorManager.UpgradeOutcome outcome = plugin.getAnchorManager().upgradeClaimAnchor(claim);
@@ -283,7 +289,7 @@ public class AnchorUpgradeGUI extends AbstractGUI {
         ClaimTier target = plugin.getAnchorManager().getTier(current.upgradeTargetId());
         if (target == null) return;
 
-        long cost = current.upgradeCost();
+        long cost = upgradeCost(current);
         if (!checkAndCharge(cost)) return;
 
         ItemStack upgraded = plugin.getAnchorManager().createAnchorItem(target.id(), viewer.getUniqueId(),

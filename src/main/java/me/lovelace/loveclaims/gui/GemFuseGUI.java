@@ -1,5 +1,6 @@
 package me.lovelace.loveclaims.gui;
 
+import me.lovelace.loveclaims.util.NpcTax;
 import dev.lovelace.lovecore.api.LoveCore;
 import dev.lovelace.lovecore.api.economy.LoveEconomy;
 import dev.lovelace.lovecore.api.economy.MoneyConfig;
@@ -257,7 +258,7 @@ public class GemFuseGUI extends AbstractGUI {
     static String missingExtra(LoveClaims plugin, Player viewer, Claim claim) {
         if (!GemFusion.needsExtraCost(claim.getAnchorLevel())) return null;
         List<String> lacks = new ArrayList<>();
-        long coins = extraCoins(plugin);
+        long coins = extraCoins(plugin, viewer);
         if (coins > 0 && !hasCoins(viewer, coins)) lacks.add(coinText(coins));
         for (Map.Entry<Material, Integer> e : extraIngredients(plugin).entrySet()) {
             int have = 0;
@@ -277,7 +278,12 @@ public class GemFuseGUI extends AbstractGUI {
         return true;
     }
 
-    static long extraCoins(LoveClaims plugin) {
+    /** The tier-3 coin price for this player, reputation tax included. */
+    static long extraCoins(LoveClaims plugin, Player player) {
+        return NpcTax.apply(player.getUniqueId(), baseExtraCoins(plugin));
+    }
+
+    private static long baseExtraCoins(LoveClaims plugin) {
         ConfigurationSection sec = plugin.getConfig().getConfigurationSection("gems.fuse");
         if (sec == null) return 0L;
         try {

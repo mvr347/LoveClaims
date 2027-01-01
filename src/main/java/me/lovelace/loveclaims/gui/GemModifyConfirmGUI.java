@@ -37,7 +37,7 @@ public class GemModifyConfirmGUI extends AbstractGUI {
 
     @Override
     protected void setMenuItems() {
-        long coins = GemModifyGUI.cost(plugin);
+        long coins = GemModifyGUI.cost(plugin, viewer);
         String to = plugin.getGemRegistry().modifiedFor(gem.gemId()).orElse("?");
         String have = coins <= 0 ? "" : plugin.getConfigManager().getString(hasCoins(coins) ? "gem-modify.have-ok" : "gem-modify.have-no");
         placeConfirm(GuiText.name(plugin, "gem-modify.confirm-name"),
@@ -63,7 +63,7 @@ public class GemModifyConfirmGUI extends AbstractGUI {
             fail(back, "gem-modify.changed");
             return;
         }
-        long coins = GemModifyGUI.cost(plugin);
+        long coins = GemModifyGUI.cost(plugin, viewer);
         if (coins > 0) {
             var eco = LoveCore.service(LoveEconomy.class);
             if (eco.isEmpty() || !eco.get().has(viewer, coins) || !eco.get().charge(viewer, coins)) {
